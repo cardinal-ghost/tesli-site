@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tesli admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../assets/seed.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('tesli-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Manrope:wght@400;600;700&family=Noto+Sans+Georgian:wght@400;600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+
+  <!-- Loading -->
+  <section class="screen" id="screen-loading">
+    <p class="muted">Loading…</p>
+  </section>
+
+  <!-- First-time setup: create the main admin -->
+  <section class="screen" id="screen-setup" hidden>
+    <form class="auth-card" id="setup-form" autocomplete="off" novalidate>
+      <div class="auth-brand"><span class="brand-word">Tesli</span><span class="pill">Admin setup</span></div>
+      <h1>Create the main admin</h1>
+      <p class="muted">This appears only once, while no admin exists. The account you create here controls everything, including adding other admins.</p>
+      <label>Full name<input name="full_name" required maxlength="80"></label>
+      <label>Email<input name="email" type="email" required autocomplete="username"></label>
+      <label>Password (8+ characters)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+      <label>Repeat password<input name="password2" type="password" minlength="8" required autocomplete="new-password"></label>
+      <p class="form-error"></p>
+      <button class="btn btn-primary btn-wide" type="submit">Create main admin</button>
+    </form>
+  </section>
+
+  <!-- Login -->
+  <section class="screen" id="screen-login" hidden>
+    <form class="auth-card" id="login-form">
+      <div class="auth-brand"><span class="brand-word">Tesli</span><span class="pill">Admin</span></div>
+      <h1>Sign in</h1>
+      <label>Email<input name="email" type="email" required autocomplete="username"></label>
+      <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+      <p class="form-error"></p>
+      <button class="btn btn-primary btn-wide" type="submit">Sign in</button>
+      <p class="muted small">Forgot your password? Ask the main admin to reset it.</p>
+    </form>
+  </section>
+
+  <!-- App -->
+  <div class="app" id="screen-app" hidden>
+    <aside class="side">
+      <a class="side-brand" href="../index.html" title="Open the website">
+        <svg class="brand-seed" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="10" ry="14" transform="rotate(25 16 16)"/><path d="M11 5c5 6 5 16 10 22" fill="none"/></svg>
+        <span class="brand-word">Tesli</span><span class="pill">Admin</span>
+      </a>
+      <nav class="side-nav" id="side-nav" aria-label="Admin sections"></nav>
+      <div class="side-me">
+        <div class="me-name" id="me-name"></div>
+        <div class="me-role" id="me-role"></div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <h1 id="view-title">Dashboard</h1>
+        <div class="top-tools">
+          <span class="live" id="live" title="Live updates for new orders"><i></i>Live</span>
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle day/night">
+            <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+            <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+          </button>
+          <button class="btn btn-ghost btn-sm" id="logout" type="button">Sign out</button>
+        </div>
+      </header>
+      <main class="view" id="view"></main>
+    </div>
+  </div>
+
+  <dialog class="dlg" id="dlg"></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="../js/supabase-config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
