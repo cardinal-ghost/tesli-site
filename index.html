@@ -70,12 +70,31 @@
 
   <main id="main">
     <!-- HERO -->
-    <section class="hero" id="top">
+    <!-- Scroll chapters: the stage stays put while the page scrolls past it;
+         each chapter swaps the photo and lets the headline drift off like steam. -->
+    <section class="hero" id="top" data-hero-chapters>
+      <div class="hero-media" aria-hidden="true">
+        <img class="hero-layer is-on" src="assets/photos/snow-window.jpg" alt="">
+        <img class="hero-layer" src="assets/photos/lamp-books.jpg" alt="" loading="lazy">
+        <img class="hero-layer" src="assets/photos/rain-window.jpg" alt="" loading="lazy">
+      </div>
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <p class="kicker" data-i18n="hero_kicker">A quiet café and roastery in Tbilisi</p>
-          <h1 data-i18n="hero_title">A quiet room for coffee and books.</h1>
-          <p class="lead" data-i18n="hero_sub"></p>
+          <div class="hero-stack hero-kickers">
+            <p class="kicker is-on" data-i18n="hero_kicker">A quiet café and roastery in Tbilisi</p>
+            <p class="kicker" data-i18n="ch_label_2" aria-hidden="true">The roast</p>
+            <p class="kicker" data-i18n="ch_label_3" aria-hidden="true">The cup</p>
+          </div>
+          <h1 class="vapour-title">
+            <span class="vapour-text is-on" data-i18n="hero_title">A quiet room for coffee and books.</span>
+            <span class="vapour-text" data-i18n="ch2_title" aria-hidden="true"></span>
+            <span class="vapour-text" data-i18n="ch3_title" aria-hidden="true"></span>
+          </h1>
+          <div class="hero-stack hero-leads">
+            <p class="lead is-on" data-i18n="hero_sub"></p>
+            <p class="lead" data-i18n="ch2_text" aria-hidden="true"></p>
+            <p class="lead" data-i18n="ch3_text" aria-hidden="true"></p>
+          </div>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#menu" data-i18n="hero_cta_menu">See the menu</a>
             <a class="btn btn-ghost" href="#beans" data-i18n="hero_cta_beans">Shop beans</a>
@@ -86,6 +105,12 @@
           </p>
         </div>
       </div>
+      <nav class="hero-progress" data-i18n-aria="hero_progress" aria-label="Chapters" hidden>
+        <span class="hero-progress-track" aria-hidden="true"><span class="hero-progress-fill"></span></span>
+        <button type="button" class="is-on"><span class="num" aria-hidden="true">I</span><span class="lbl" data-i18n="ch_label_1">The house</span></button>
+        <button type="button"><span class="num" aria-hidden="true">II</span><span class="lbl" data-i18n="ch_label_2">The roast</span></button>
+        <button type="button"><span class="num" aria-hidden="true">III</span><span class="lbl" data-i18n="ch_label_3">The cup</span></button>
+      </nav>
     </section>
 
     <div class="slogan">
@@ -328,5 +353,7 @@
   <script src="js/warp-carousel.js"></script>
   <script src="js/script-partners.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/vapour-text.js"></script>
+  <script src="js/hero-chapters.js"></script>
 </body>
 </html>
