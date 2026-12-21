@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tesli — Coffee &amp; seeds</title>
+  <meta name="description" content="Tesli — specialty café and roastery in Tbilisi. Coffee by the cup and freshly roasted beans delivered across Georgia.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="assets/seed.svg" type="image/svg+xml">
+  <script>
+    // Apply saved theme before paint to avoid a flash
+    (function () {
+      try {
+        var t = localStorage.getItem('tesli-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+      document.documentElement.classList.add('js');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+Georgian:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Tesli">
+        <svg class="brand-seed" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="10" ry="14" transform="rotate(25 16 16)"/><path d="M11 5c5 6 5 16 10 22" fill="none"/></svg>
+        <span class="brand-word">Tesli</span>
+        <span class="brand-ka" lang="ka">თესლი</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main">
+        <a href="#story" data-i18n="nav_story">Story</a>
+        <a href="#room" data-i18n="nav_room">Reading room</a>
+        <a href="#menu" data-i18n="nav_menu">Menu</a>
+        <a href="#beans" data-i18n="nav_beans">Beans</a>
+        <a href="#visit" data-i18n="nav_visit">Visit</a>
+      </nav>
+
+      <div class="header-tools">
+        <label class="lang">
+          <span class="sr" data-i18n="lang_label">Language</span>
+          <select id="lang-select">
+            <option value="en">EN</option>
+            <option value="az">AZ</option>
+            <option value="ru">RU</option>
+            <option value="ka">KA</option>
+          </select>
+        </label>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Night mode">
+          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+        </button>
+        <button class="icon-btn account-btn" id="account-open" type="button" data-i18n-aria="acc_title" aria-label="Your account">
+          <svg class="i-user" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <img class="avatar" id="account-avatar" alt="" referrerpolicy="no-referrer" hidden>
+        </button>
+        <button class="cart-btn" id="cart-open" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none"/></svg>
+          <span data-i18n="cart">Cart</span>
+          <span class="cart-count" id="cart-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker" data-i18n="hero_kicker">A quiet café and roastery in Tbilisi</p>
+          <h1 data-i18n="hero_title">A quiet room for coffee and books.</h1>
+          <p class="lead" data-i18n="hero_sub"></p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#menu" data-i18n="hero_cta_menu">See the menu</a>
+            <a class="btn btn-ghost" href="#beans" data-i18n="hero_cta_beans">Shop beans</a>
+          </div>
+          <p class="roast-ticket">
+            <span data-i18n="today_roast">Roasted today</span>
+            <time id="today-date"></time>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="slogan">
+      <p class="wrap" data-i18n="slogan_1">Every coffee bean is a seed.</p>
+    </div>
+
+    <!-- STORY -->
+    <section class="section" id="story">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="kicker" data-i18n="story_kicker">Tesli = seed</p>
+          <h2 data-i18n="story_title">From seed to cup</h2>
+          <p class="lead" data-i18n="story_lead"></p>
+        </header>
+        <ol class="steps">
+          <li class="step reveal">
+            <span class="step-no">01</span>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="11" ry="17" transform="rotate(20 24 24)"/><path d="M18 9c6 8 6 22 12 30" fill="none"/></svg>
+            <h3 data-i18n="step1_t">The seed</h3>
+            <p data-i18n="step1_d"></p>
+          </li>
+          <li class="step reveal">
+            <span class="step-no">02</span>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6c6 8-4 12 2 20 4 5 10 4 10 12a12 12 0 0 1-24 0c0-9 8-11 6-20" fill="none"/></svg>
+            <h3 data-i18n="step2_t">The roast</h3>
+            <p data-i18n="step2_d"></p>
+          </li>
+          <li class="step reveal">
+            <span class="step-no">03</span>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h28v8a14 14 0 0 1-28 0z" fill="none"/><path d="M36 21h3a5 5 0 0 1 0 10h-4" fill="none"/><path d="M16 6c-2 3 2 5 0 8M24 6c-2 3 2 5 0 8" fill="none"/></svg>
+            <h3 data-i18n="step3_t">The cup</h3>
+            <p data-i18n="step3_d"></p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- READING ROOM -->
+    <section class="section room" id="room">
+      <div class="wrap room-grid">
+        <div class="room-copy reveal">
+          <h2 data-i18n="room_title">The reading room</h2>
+          <p class="lead" data-i18n="room_lead">Come in for one cup, stay for a chapter.</p>
+          <ul class="room-list">
+            <li><h3 data-i18n="room_1_t"></h3><p data-i18n="room_1_d"></p></li>
+            <li><h3 data-i18n="room_2_t"></h3><p data-i18n="room_2_d"></p></li>
+            <li><h3 data-i18n="room_3_t"></h3><p data-i18n="room_3_d"></p></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="slogan">
+      <p class="wrap" data-i18n="slogan_2">Read slowly. Drink slowly.</p>
+    </div>
+
+    <!-- MENU -->
+    <section class="section section-alt" id="menu">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <h2 data-i18n="menu_title">Coffee bar</h2>
+          <p class="lead" data-i18n="menu_lead"></p>
+        </header>
+        <div class="chips" role="group" id="menu-filters">
+          <button type="button" class="chip is-on" data-filter="all" data-i18n="f_all">All</button>
+          <button type="button" class="chip" data-filter="black" data-i18n="f_black">Black</button>
+          <button type="button" class="chip" data-filter="milk" data-i18n="f_milk">With milk</button>
+          <button type="button" class="chip" data-filter="cold" data-i18n="f_cold">Cold</button>
+        </div>
+        <div class="menu-board reveal">
+          <ul class="menu-list" id="menu-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- BEANS -->
+    <section class="section" id="beans">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <h2 data-i18n="beans_title">Roasted beans</h2>
+          <p class="lead" data-i18n="beans_lead"></p>
+        </header>
+        <div class="bean-ring" id="bean-ring"></div>
+        <p class="ring-hint small" data-i18n="ring_hint">Drag the ring, or use the arrow keys.</p>
+        <div class="bean-grid" id="bean-grid"></div>
+      </div>
+    </section>
+
+    <!-- PARTNERS: the word "together" is written by hand behind the section -->
+    <section class="partners" id="partners">
+      <div class="wrap partners-inner">
+        <div class="partners-head">
+          <h2 class="reveal"><span data-i18n="partners_title_1">Partners</span><span data-i18n="partners_title_2">&amp; wholesale</span></h2>
+          <div class="partners-copy reveal">
+            <p data-i18n="partners_text"></p>
+            <a class="link" id="partners-link" target="_blank" rel="noopener" data-i18n="partners_cta">Ask about wholesale</a>
+          </div>
+        </div>
+        <div class="script-mount" data-script-mount></div>
+        <ul class="partners-row" data-script-row>
+          <li class="pm pm-1" data-i18n="partner_1">Cafés</li>
+          <li class="pm pm-2" data-i18n="partner_2">Offices</li>
+          <li class="pm pm-3" data-i18n="partner_3">Guesthouses</li>
+          <li class="pm pm-4" data-i18n="partner_4">Hotels</li>
+          <li class="pm pm-5" data-i18n="partner_5">Restaurants</li>
+          <li class="pm pm-6" data-i18n="partner_6">Universities</li>
+          <li class="pm pm-7" data-i18n="partner_7">Gift shops</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="slogan">
+      <p class="wrap" data-i18n="slogan_3">Roasted here. Read here.</p>
+    </div>
+
+    <!-- VISIT -->
+    <section class="section section-alt" id="visit">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <h2 data-i18n="visit_title">Visit the roastery</h2>
+        </header>
+        <div class="visit-grid">
+          <div class="visit-card reveal">
+            <h3 data-i18n="visit_address_t">Address</h3>
+            <p data-i18n="visit_address"></p>
+            <a class="link" id="map-link" target="_blank" rel="noopener" data-i18n="open_map">Open in Google Maps</a>
+          </div>
+          <div class="visit-card reveal">
+            <h3 data-i18n="visit_hours_t">Opening hours</h3>
+            <p data-i18n="hours_weekdays"></p>
+            <p data-i18n="hours_weekend"></p>
+          </div>
+          <div class="visit-card reveal">
+            <h3 data-i18n="visit_contact_t">Contact</h3>
+            <p><a class="link" id="wa-link" target="_blank" rel="noopener" data-i18n="wa_contact">Message us on WhatsApp</a></p>
+            <p><a class="link" id="ig-link" target="_blank" rel="noopener">Instagram</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <span class="brand-word">Tesli</span>
+        <p data-i18n="footer_tag">Coffee &amp; seeds. Roasted here.</p>
+      </div>
+      <p class="small">© <span id="year"></span> Tesli · Tbilisi, Georgia</p>
+    </div>
+  </footer>
+
+  <!-- CART DRAWER -->
+  <div class="overlay" id="overlay" hidden></div>
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="cart-title" role="dialog">
+    <div class="drawer-head">
+      <h2 id="cart-title" data-i18n="cart_title">Your order</h2>
+      <button class="icon-btn" id="cart-close" type="button" data-i18n-aria="close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <ul class="cart-list" id="cart-list"></ul>
+      <p class="cart-empty" id="cart-empty" data-i18n="cart_empty">Your cart is empty.</p>
+      <div class="cart-total"><span data-i18n="total">Total</span><strong id="cart-total">0 ₾</strong></div>
+
+      <form class="order-form" id="order-form" novalidate>
+        <label><span data-i18n="form_name">Name</span><input name="name" autocomplete="name" required></label>
+        <label><span data-i18n="form_phone">Phone</span><input name="phone" type="tel" autocomplete="tel" required></label>
+        <fieldset>
+          <legend data-i18n="form_method">How would you like to get it?</legend>
+          <label class="radio"><input type="radio" name="method" value="pickup" checked> <span data-i18n="method_pickup">Pick up at the café</span></label>
+          <label class="radio"><input type="radio" name="method" value="delivery"> <span data-i18n="method_delivery">Delivery in Georgia</span></label>
+        </fieldset>
+        <label class="address-field" hidden><span data-i18n="form_address">Delivery address</span><input name="address" autocomplete="street-address"></label>
+        <p class="small delivery-note" hidden data-i18n="delivery_note"></p>
+        <label><span data-i18n="form_note">Note (optional)</span><textarea name="note" rows="2"></textarea></label>
+        <p class="form-error" id="form-error" role="alert"></p>
+        <button class="btn btn-primary btn-wide" type="submit" id="send-order">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5z" fill="none"/></svg>
+          <span data-i18n="send_wa">Send order via WhatsApp</span>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- ACCOUNT DRAWER (Google sign-in) -->
+  <aside class="drawer" id="account-drawer" aria-hidden="true" aria-labelledby="acc-title" role="dialog">
+    <div class="drawer-head">
+      <h2 id="acc-title" data-i18n="acc_title">Your account</h2>
+      <button class="icon-btn" type="button" data-close-drawer data-i18n-aria="close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <!-- signed out -->
+      <div class="acc-out" id="acc-out">
+        <p class="lead acc-lead" data-i18n="acc_intro"></p>
+        <button class="google-btn" type="button" id="google-signin">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span data-i18n="acc_google">Continue with Google</span>
+        </button>
+        <p class="small" data-i18n="acc_privacy"></p>
+        <p class="form-error" id="acc-error" role="alert"></p>
+      </div>
+
+      <!-- signed in -->
+      <div class="acc-in" id="acc-in" hidden>
+        <div class="acc-profile">
+          <img class="avatar-lg" id="acc-photo" alt="" referrerpolicy="no-referrer">
+          <div>
+            <div class="acc-name" id="acc-name"></div>
+            <div class="small" id="acc-email"></div>
+          </div>
+        </div>
+
+        <form class="order-form" id="profile-form" novalidate>
+          <h3 data-i18n="acc_details">Your details</h3>
+          <label><span data-i18n="form_name">Name</span><input name="full_name" maxlength="80" autocomplete="name"></label>
+          <label><span data-i18n="form_phone">Phone</span><input name="phone" type="tel" maxlength="20" autocomplete="tel"></label>
+          <label><span data-i18n="form_address">Delivery address</span><input name="address" maxlength="300" autocomplete="street-address"></label>
+          <p class="form-error" id="profile-msg" role="status"></p>
+          <button class="btn btn-ghost btn-wide" type="submit" data-i18n="acc_save">Save</button>
+        </form>
+
+        <h3 class="acc-h" data-i18n="acc_orders">My orders</h3>
+        <ul class="cart-list" id="my-orders"></ul>
+
+        <button class="btn btn-ghost btn-wide" type="button" id="signout" data-i18n="acc_signout">Sign out</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/warp-carousel.js"></script>
+  <script src="js/script-partners.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# secrets and local settings: never commit
+.env
+.env.*
+*.local
+.claude/settings.local.json
+
+# editor and OS clutter
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
