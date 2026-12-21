@@ -227,33 +227,94 @@ h3 { font-size: 25px; font-weight: 600; line-height: 1.15; }
 /* ---------- Backstage photos ----------
    Day: the snowy window in daylight.  Night: the lamp over the books.
    The reading room always sits behind the rainy window. */
-:root { --hero-photo: url("../assets/photos/snow-window.jpg"); --veil: 235, 225, 204; }
-:root[data-theme="dark"] { --hero-photo: url("../assets/photos/lamp-books.jpg"); --veil: 22, 17, 13; }
+:root { --veil: 235, 225, 204; --header-h: 70px; }
+:root[data-theme="dark"] { --veil: 22, 17, 13; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --hero-photo: url("../assets/photos/lamp-books.jpg"); --veil: 22, 17, 13; }
+  :root:not([data-theme="light"]) { --veil: 22, 17, 13; }
 }
 
-/* ---------- Hero: the lamp-lit corner ---------- */
-.hero {
+/* ---------- Hero: three chapters under one plaque ----------
+   Without JS, .hero is the stage itself (chapter I only).
+   With JS, .hero grows to ~3 screens and .hero-stage sticks under the header. */
+.hero, .hero-stage {
   position: relative; isolation: isolate; overflow: hidden;
-  min-height: calc(100vh - 70px); min-height: calc(100svh - 70px);
+  min-height: calc(100vh - var(--header-h)); min-height: calc(100svh - var(--header-h));
   display: flex; align-items: center; padding: 80px 0 96px;
 }
-.hero::after { /* the photo, softened so the low-res image reads as atmosphere */
-  content: ""; position: absolute; inset: -20px; z-index: -2;
-  background: var(--hero-photo) center 40% / cover no-repeat;
-  filter: blur(2px) saturate(.9);
-  transition: background-image .6s ease;
+.hero.is-chapters {
+  display: block; overflow: visible; padding: 0; min-height: 0;
+  height: calc((100svh - var(--header-h)) * 3);
 }
-.hero::before { /* even veil so the framed plaque reads at the centre */
+.hero-stage {
+  position: sticky; top: var(--header-h);
+  height: calc(100vh - var(--header-h)); height: calc(100svh - var(--header-h));
+  padding: 40px 0;
+}
+.hero-media { position: absolute; inset: -20px; z-index: -2; }
+.hero-layer { /* the photos, softened so the low-res images read as atmosphere */
+  position: absolute; inset: 0; width: 100%; height: 100%; max-width: none;
+  object-fit: cover; object-position: center 40%;
+  filter: blur(2px) saturate(.9);
+  opacity: 0; transform: scale(calc(1.04 + var(--p, 0) * .1));
+  transition: opacity 1.1s ease;
+}
+.hero-layer.is-on { opacity: 1; }
+.hero:not(.is-chapters) .hero-layer:first-child { opacity: 1; }
+.hero::before, .hero-stage::before { /* even veil so the framed plaque reads at the centre */
   content: ""; position: absolute; inset: 0; z-index: -1;
   background:
     radial-gradient(55% 60% at 50% 45%, var(--glow), transparent 70%),
     radial-gradient(80% 90% at 50% 50%, rgba(var(--veil), .55), rgba(var(--veil), .82));
-  animation: lamp 2.4s ease-out both; /* the one moment of motion: the light settles in */
+  animation: lamp 2.4s ease-out both; /* the light settles in */
 }
+.hero.is-chapters::before { content: none; }
 @keyframes lamp { from { opacity: .4; } }
 .hero-grid { display: flex; justify-content: center; width: 100%; }
+
+/* chapter copy stacked in one cell, so the plaque never changes size */
+.hero-stack { display: grid; }
+.hero-stack > * { grid-area: 1 / 1; transition: opacity .7s ease .25s, transform .7s ease .25s; }
+.hero-stack > :not(.is-on) { opacity: 0; transform: translateY(6px); visibility: hidden; transition: opacity .35s ease, transform .35s ease, visibility 0s .35s; }
+
+/* the headline: real text for readers, steam on canvas for the eye */
+.vapour-title { position: relative; display: grid; margin-left: auto; margin-right: auto; }
+.vapour-title .vapour-text { grid-area: 1 / 1; }
+.vapour-title .vapour-text:not(.is-on) { visibility: hidden; }
+.vapour-title.is-vapour .vapour-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.vapour-canvas { display: block; margin: 0 auto; }
+
+/* inside the sticky stage the plaque must fit one screen */
+.hero-stage .hero-copy { padding: 46px 60px 36px; max-width: 780px; }
+.hero-stage .kicker { margin-bottom: 14px; }
+.hero-stage h1 { font-size: clamp(36px, 4.4vw, 62px); line-height: 1.08; max-width: 16ch; margin-bottom: 18px; }
+:lang(ka) .hero-stage h1 { font-size: clamp(28px, 3.2vw, 44px); line-height: 1.3; max-width: 22ch; }
+.hero-stage .lead { font-size: 18px; max-width: 54ch; }
+:lang(ka) .hero-stage .lead { font-size: 15px; }
+.hero-stage .hero-actions { margin: 26px 0 22px; }
+
+/* gilt chapter rail: I · II · III */
+.hero-progress {
+  position: absolute; right: max(24px, calc((100vw - var(--wrap)) / 2 - 40px)); top: 50%;
+  transform: translateY(-50%); z-index: 2;
+  display: grid; gap: 30px; padding-left: 18px;
+}
+.hero-progress-track { position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: color-mix(in srgb, var(--gilt) 35%, transparent); }
+.hero-progress-fill { position: absolute; inset: 0; background: var(--gilt); transform-origin: top; transform: scaleY(0); }
+.hero-progress button {
+  display: flex; align-items: baseline; gap: 10px; padding: 2px 0; text-align: left;
+  background: none; border: 0; cursor: pointer; color: var(--ink-soft);
+  transition: color .3s ease;
+}
+.hero-progress button::before { /* the bead on the rail */
+  content: ""; position: absolute; left: -3px; width: 7px; height: 7px; margin-top: 9px;
+  border: 1px solid var(--gilt); background: rgb(var(--veil)); transform: rotate(45deg);
+  transition: background .3s ease;
+}
+.hero-progress button.is-on::before { background: var(--gilt); }
+.hero-progress .num { font: 500 15px/1 var(--serif); color: var(--gilt); min-width: 2.2ch; }
+.hero-progress .lbl { font: italic 400 16px/1.3 var(--sans); }
+:lang(ka) .hero-progress .lbl { font-style: normal; font-size: 14px; }
+.hero-progress button.is-on, .hero-progress button:hover { color: var(--ink); }
 
 /* The shop plaque: the one bold thing on the page */
 .hero-copy {
@@ -291,7 +352,25 @@ h3 { font-size: 25px; font-weight: 600; line-height: 1.15; }
 .roast-ticket time { font-style: normal; color: var(--ink); }
 
 @media (max-width: 900px) {
-  .hero { min-height: auto; padding: 56px 0 64px; }
+  .hero:not(.is-chapters) { min-height: auto; padding: 56px 0 64px; }
+  .hero-stage { padding: 16px 0 64px; }
+  /* the rail lies down along the bottom edge: numerals only */
+  .hero-progress {
+    top: auto; bottom: 14px; right: 50%; transform: translateX(50%);
+    grid-auto-flow: column; gap: 26px; padding: 0;
+  }
+  .hero-progress-track, .hero-progress button::before { display: none; }
+  .hero-progress .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .hero-progress .num { font-size: 16px; padding: 6px 4px; border-bottom: 1px solid transparent; }
+  .hero-progress button.is-on .num { border-bottom-color: var(--gilt); }
+  .hero-stage .hero-copy { padding: 30px 22px 24px; }
+  .hero-stage .hero-actions { margin: 20px 0 16px; }
+  .hero-stage .roast-ticket { font-size: 15px; }
+  .hero-stage .lead { font-size: 16.5px; line-height: 1.55; }
+}
+@media (max-height: 720px) and (min-width: 901px) {
+  .hero-stage .hero-copy { padding-top: 40px; padding-bottom: 34px; }
+  .hero-stage .hero-actions { margin: 24px 0 22px; }
 }
 @media (max-width: 600px) {
   .hero-copy { padding: 44px 24px 38px; outline-offset: -7px; }
@@ -600,4 +679,5 @@ h3 { font-size: 25px; font-weight: 600; line-height: 1.15; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .js .reveal { opacity: 1; }
+  .hero-layer { transform: none; }
 }
