@@ -11,7 +11,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -16 24 32'%3E%3Cellipse rx='10' ry='14' fill='%239D3E0A'/%3E%3Cpath d='M-1-13c5 7-5 19 1 26' stroke='%23FCF9F4' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Newsreader:opsz,wght@6..72,400..600&family=Noto+Sans+Georgian:wght@400;500;600&family=Noto+Serif+Georgian:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Newsreader:opsz,wght@6..72,400..600&family=Noto+Sans:wght@400;500;600&family=Noto+Serif:wght@400;500&family=Noto+Sans+Georgian:wght@400;500;600&family=Noto+Serif+Georgian:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -27,13 +27,10 @@
       <a href="#brew" data-k="brew_guides">Brew guides</a>
     </nav>
     <div class="hright">
-      <div class="lang" role="group" aria-label="Language">
-        <button id="l-en" aria-pressed="true">EN</button>
-        <button id="l-ka" aria-pressed="false">KA</button>
-      </div>
-      <a class="icon" href="#shop" aria-label="Search coffee"><span class="ms">search</span></a>
-      <a class="icon" href="#account" aria-label="My orders"><span class="ms">person</span></a>
-      <button class="icon" id="cart-btn" aria-label="Open cart"><span class="ms">shopping_bag</span><span class="count" id="cart-count"></span></button>
+      <div class="lang" id="langs" role="group" aria-label="Language"></div>
+      <a class="icon" href="#shop" aria-label="Search coffee" data-ka="search_a"><span class="ms">search</span></a>
+      <a class="icon" href="#account" aria-label="Orders" data-ka="orders"><span class="ms">person</span></a>
+      <button class="icon" id="cart-btn" aria-label="Cart" data-ka="cart"><span class="ms">shopping_bag</span><span class="count" id="cart-count"></span></button>
     </div>
   </div>
 </header>
@@ -65,7 +62,7 @@
       <a id="ft-wa" href="#" rel="noopener">WhatsApp</a>
       <a id="ft-ig" href="#" rel="noopener">Instagram</a>
     </div>
-    <p class="fine">© <span id="ft-year">2026</span> Tesli Coffee Roastery · Tbilisi, Georgia · Prices in Georgian lari (₾)</p>
+    <p class="fine">© <span id="ft-year">2026</span> <span data-k="fine">Tesli Coffee Roastery · Tbilisi, Georgia · Prices in Georgian lari (₾)</span></p>
   </div>
 </footer>
 
@@ -78,8 +75,8 @@
 </nav>
 
 <div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" aria-label="Cart" aria-hidden="true">
-  <div class="dh"><h2 id="cart-title">Your cart</h2><button class="icon" id="cart-close" aria-label="Close cart"><span class="ms">close</span></button></div>
+<aside class="drawer" id="drawer" aria-label="Cart" data-ka="cart" aria-hidden="true">
+  <div class="dh"><h2 id="cart-title">Your cart</h2><button class="icon" id="cart-close" aria-label="Close" data-ka="close"><span class="ms">close</span></button></div>
   <div class="ship" id="cart-ship"></div>
   <div class="dl" id="cart-lines"></div>
   <div class="df" id="cart-foot"></div>
@@ -88,6 +85,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
