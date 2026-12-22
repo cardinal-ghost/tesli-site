@@ -3,6 +3,7 @@
 // 2. Scroll line   [data-scrollline]     a terracotta stroke that draws itself as you scroll
 // 3. Elastic gallery .egal               photos stretch open with a springy ease (CSS + tap support)
 // 4. Parallax      [data-speed]          layers move at different speeds while scrolling
+// 5. GLSL hills    canvas[data-hills]    a moving wireframe landscape behind the top lettering
 // All effects switch off for people who ask their system for reduced motion.
 // app.js calls TesliFX.mount(viewElement) after every page render.
 window.TesliFX = (() => {
@@ -92,6 +93,47 @@ window.TesliFX = (() => {
     document.fonts?.ready.then(() => { if (el.isConnected) layout(); });
   }
 
+  /* ---------- 5. GLSL hills: a wireframe landscape rolling towards you (WebGL) ---------- */
+  function hills(cv){
+    const gl = cv.getContext("webgl", {antialias:true, premultipliedAlpha:false}); if (!gl) return;
+    const vs = `attribute vec2 p; uniform float t, aspect; varying float fog;
+      float h(vec2 q){ return sin(q.x*1.1 + t*.35)*.38 + sin(q.y*1.5 - t*.25 + q.x*.6)*.3 + sin((q.x - q.y)*2.6 + t*.5)*.1; }
+      void main(){
+        float x = p.x*7.0, z = -1.0 - p.y*14.0;
+        float y = h(vec2(x*.42, z*.42 - t*.55))*.95 - 1.35;
+        fog = smoothstep(15.0, 2.5, -z) * smoothstep(7.5, 4.0, abs(x));
+        gl_Position = vec4(x*2.0/aspect, y*2.0 + .28*(-z), 0.0, -z);
+      }`;
+    const fs = `precision mediump float; uniform vec3 c; varying float fog; void main(){ gl_FragColor = vec4(c, fog*.62); }`;
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+    gl.useProgram(pr);
+    const NX = 110, NZ = 70, v = [], ix = [];
+    for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) v.push(i/(NX-1)*2 - 1, j/(NZ-1));
+    for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const k = j*NX + i; if (i < NX-1) ix.push(k, k+1); if (j < NZ-1) ix.push(k, k+NX); }
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const uT = gl.getUniformLocation(pr, "t"), uA = gl.getUniformLocation(pr, "aspect");
+    const rgb = (getComputedStyle(cv).color.match(/\d+/g) || [252,249,244]).slice(0,3).map(n => n/255);
+    gl.uniform3f(gl.getUniformLocation(pr, "c"), ...rgb);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0,0,0,0);
+    let raf = 0, visible = false, t0 = performance.now();
+    function size(){ const d = Math.min(devicePixelRatio || 1, 1.5); cv.width = Math.round(cv.clientWidth*d); cv.height = Math.round(cv.clientHeight*d); gl.viewport(0, 0, cv.width, cv.height); }
+    function draw(now){
+      raf = 0; if (!cv.isConnected) return;
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(uT, (now - t0)/1000); gl.uniform1f(uA, cv.width/Math.max(1, cv.height));
+      gl.drawElements(gl.LINES, ix.length, gl.UNSIGNED_SHORT, 0);
+      if (visible && !reduced() && !document.hidden) raf = requestAnimationFrame(draw);
+    }
+    const go = () => { if (!raf && cv.isConnected) raf = requestAnimationFrame(draw); };
+    new ResizeObserver(() => { size(); go(); }).observe(cv);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; go(); }).observe(cv);
+    document.addEventListener("visibilitychange", go);
+  }
+
   /* ---------- 2 + 4. scroll line and parallax, one scroll handler ---------- */
   function onScroll(){
     ticking = false;
@@ -122,6 +164,7 @@ window.TesliFX = (() => {
   });
 
   function mount(root){
+    root.querySelectorAll("[data-hills]").forEach(hills);
     root.querySelectorAll("[data-vapor]").forEach(vapor);
     const still = reduced();
     parallax = still ? [] : [...root.querySelectorAll("[data-speed]")];

@@ -77,7 +77,7 @@ tracking_soon:"A tracking number appears here once the parcel ships.", pay_bank:
 acc_p:"Orders placed from this browser. Customer accounts are coming soon — until then keep your confirmation link.",
 no_orders:"No orders yet.", no_subs:"No subscriptions yet.", sub_change:"To skip, pause or change a subscription, message us on WhatsApp.", from_order:"from {no}", reorder:"Reorder",
 process_eb:"Process", process_t:"From green bean to your cup", at_home:"At home", grind_word:"{g} grind", faq_t:"Questions",
-vapor:"Tesli|Coffee|Seeds|Tbilisi", gal_eb:"Inside the roastery", gal_t:"From seed to cup",
+vapor:"Tesli|Coffee|Seeds|Tbilisi", hb_sub:"Specialty coffee roasted in our Tbilisi café and delivered across Georgia within 48 hours.", gal_eb:"Inside the roastery", gal_t:"From seed to cup",
 gal1:"Roast day in the café", gal2:"Our Tbilisi café", gal3:"Fresh-roasted beans", gal4:"Your morning cup", gal5:"Poured at the bar", gal6:"Every bean is a seed"
 },
 
@@ -151,7 +151,7 @@ tracking_soon:"Трек-номер появится здесь после отп
 acc_p:"Заказы, оформленные в этом браузере. Личный кабинет скоро появится — пока сохраняйте ссылку из подтверждения.",
 no_orders:"Заказов пока нет.", no_subs:"Подписок пока нет.", sub_change:"Чтобы пропустить, приостановить или изменить подписку, напишите нам в WhatsApp.", from_order:"из заказа {no}", reorder:"Повторить",
 process_eb:"Процесс", process_t:"От зелёного зерна до вашей чашки", at_home:"Дома", grind_word:"Помол: {g}", faq_t:"Вопросы",
-vapor:"Tesli|Кофе|Семена|Тбилиси", gal_eb:"Внутри обжарочной", gal_t:"От семени до чашки",
+vapor:"Tesli|Кофе|Семена|Тбилиси", hb_sub:"Спешелти-кофе, обжаренный в нашем кафе в Тбилиси, с доставкой по всей Грузии за 48 часов.", gal_eb:"Внутри обжарочной", gal_t:"От семени до чашки",
 gal1:"День обжарки в кафе", gal2:"Наше кафе в Тбилиси", gal3:"Свежеобжаренное зерно", gal4:"Ваша утренняя чашка", gal5:"Заварено у бара", gal6:"Каждое зерно — это семя"
 },
 
@@ -225,7 +225,7 @@ tracking_soon:"თრექინგის ნომერი აქ გამ�
 acc_p:"ამ ბრაუზერიდან გაფორმებული შეკვეთები. პირადი კაბინეტი მალე დაემატება — მანამდე შეინახეთ დადასტურების ბმული.",
 no_orders:"შეკვეთები ჯერ არ არის.", no_subs:"გამოწერები ჯერ არ არის.", sub_change:"გამოწერის გამოტოვების, შეჩერების ან შეცვლისთვის მოგვწერეთ WhatsApp-ში.", from_order:"შეკვეთიდან {no}", reorder:"გამეორება",
 process_eb:"პროცესი", process_t:"მწვანე მარცვლიდან თქვენს ფინჯნამდე", at_home:"სახლში", grind_word:"დაფქვა: {g}", faq_t:"კითხვები",
-vapor:"თესლი|ყავა|მარცვალი|თბილისი", gal_eb:"სახალავის შიგნით", gal_t:"თესლიდან ფინჯნამდე",
+vapor:"თესლი|ყავა|მარცვალი|თბილისი", hb_sub:"სპეშელთი ყავა, შემწვარი ჩვენს თბილისის კაფეში, მიტანით მთელ საქართველოში 48 საათში.", gal_eb:"სახალავის შიგნით", gal_t:"თესლიდან ფინჯნამდე",
 gal1:"მოხალვის დღე კაფეში", gal2:"ჩვენი კაფე თბილისში", gal3:"ახლად შემწვარი მარცვალი", gal4:"თქვენი დილის ფინჯანი", gal5:"მომზადებული ბართან", gal6:"ყველა მარცვალი თესლია"
 },
 
@@ -299,7 +299,7 @@ tracking_soon:"İzləmə nömrəsi bağlama göndəriləndən sonra burada gör�
 acc_p:"Bu brauzerdən verilən sifarişlər. Şəxsi kabinet tezliklə — o vaxta qədər təsdiq linkini saxlayın.",
 no_orders:"Hələ sifariş yoxdur.", no_subs:"Hələ abunəlik yoxdur.", sub_change:"Abunəliyi buraxmaq, dayandırmaq və ya dəyişmək üçün bizə WhatsApp-da yazın.", from_order:"{no} sifarişindən", reorder:"Təkrar sifariş",
 process_eb:"Proses", process_t:"Yaşıl dənədən fincanınıza qədər", at_home:"Evdə", grind_word:"Üyütmə: {g}", faq_t:"Suallar",
-vapor:"Tesli|Qəhvə|Toxum|Tbilisi", gal_eb:"Qovurma sexinin içi", gal_t:"Toxumdan fincana",
+vapor:"Tesli|Qəhvə|Toxum|Tbilisi", hb_sub:"Tbilisidəki kafemizdə qovrulan speşelti qəhvə, 48 saat ərzində bütün Gürcüstana çatdırılır.", gal_eb:"Qovurma sexinin içi", gal_t:"Toxumdan fincana",
 gal1:"Kafedə qovurma günü", gal2:"Tbilisidəki kafemiz", gal3:"Təzə qovrulmuş dənələr", gal4:"Səhər fincanınız", gal5:"Barda dəmlənib", gal6:"Hər dənə bir toxumdur"
 }
 },

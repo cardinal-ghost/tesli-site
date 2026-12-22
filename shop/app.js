@@ -77,7 +77,8 @@ function card(p, full){
 
 /* ---------- views ---------- */
 const V = {};
-V.home = () => `<section class="vapor-band"><div class="vapor" data-vapor="${esc(JSON.stringify(t("vapor").split("|")))}"></div></section>
+V.home = () => `<section class="hills-band"><canvas class="hills" data-hills aria-hidden="true"></canvas>
+  <div class="hb-txt"><p class="hb-kicker">${t("story_t")}</p><div class="vapor" data-vapor="${esc(JSON.stringify(t("vapor").split("|")))}"></div><p class="hb-sub">${t("hb_sub")}</p></div></section>
   <div class="wrap scrollart" data-scrollline>${lineSVG()}
   <section class="sec" style="padding-bottom:24px"><div class="hero">
     <div class="txt"><span class="badge" style="margin-bottom:22px">${ic("eco")} ${t("badge_hero")}</span>
