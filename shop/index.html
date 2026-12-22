@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://lh3.googleusercontent.com; connect-src https://plcxdfkpgeftnvmeadam.supabase.co; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Tesli — Specialty Coffee Roastery | Tbilisi, Georgia</title>
+<meta name="description" content="Specialty coffee roasted in Tbilisi and shipped across Georgia within 48 hours of roasting. Whole beans or ground, one-time or subscription.">
+<meta name="theme-color" content="#FCF9F4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -16 24 32'%3E%3Cellipse rx='10' ry='14' fill='%239D3E0A'/%3E%3Cpath d='M-1-13c5 7-5 19 1 26' stroke='%23FCF9F4' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Newsreader:opsz,wght@6..72,400..600&family=Noto+Sans+Georgian:wght@400;500;600&family=Noto+Serif+Georgian:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#home"><b>Tesli</b><span>Coffee &amp; seeds · თესლი — აქ შემწვარი</span></a>
+    <nav aria-label="Main">
+      <a href="#shop" data-k="nav_shop">Shop</a>
+      <a href="#subscribe" data-k="nav_sub">Subscriptions</a>
+      <a href="#roastery" data-k="nav_roastery">Our roastery</a>
+      <a href="#brew" data-k="brew_guides">Brew guides</a>
+    </nav>
+    <div class="hright">
+      <div class="lang" role="group" aria-label="Language">
+        <button id="l-en" aria-pressed="true">EN</button>
+        <button id="l-ka" aria-pressed="false">KA</button>
+      </div>
+      <a class="icon" href="#shop" aria-label="Search coffee"><span class="ms">search</span></a>
+      <a class="icon" href="#account" aria-label="My orders"><span class="ms">person</span></a>
+      <button class="icon" id="cart-btn" aria-label="Open cart"><span class="ms">shopping_bag</span><span class="count" id="cart-count"></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="view"><div class="loading">Loading Tesli coffee…</div></main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="logo" href="#home"><b>Tesli</b></a>
+      <p class="small mute" style="margin-top:8px" data-k="foot_tag">Coffee &amp; seeds. Roasted in Tbilisi, shipped across Georgia.</p>
+    </div>
+    <div>
+      <h3 data-k="nav_shop">Shop</h3>
+      <a href="#shop" data-k="all_coffee">All coffee</a>
+      <a href="#subscribe" data-k="nav_sub">Subscriptions</a>
+      <a href="#account" data-k="orders">Orders</a>
+    </div>
+    <div>
+      <h3 data-k="learn">Learn</h3>
+      <a href="#roastery" data-k="nav_roastery">Our roastery</a>
+      <a href="#brew" data-k="brew_guides">Brew guides</a>
+      <a href="#faq" data-k="ship_returns">Shipping &amp; returns</a>
+      <a href="#wholesale" data-k="wholesale">Wholesale</a>
+    </div>
+    <div>
+      <h3 data-k="visit">Visit &amp; pickup</h3>
+      <p class="small mute"><span id="ft-address">Tbilisi, Georgia</span><br><span id="ft-hours1"></span><br><span id="ft-hours2"></span></p>
+      <a id="ft-wa" href="#" rel="noopener">WhatsApp</a>
+      <a id="ft-ig" href="#" rel="noopener">Instagram</a>
+    </div>
+    <p class="fine">© <span id="ft-year">2026</span> Tesli Coffee Roastery · Tbilisi, Georgia · Prices in Georgian lari (₾)</p>
+  </div>
+</footer>
+
+<nav class="tabbar" aria-label="Mobile">
+  <a href="#home" data-tab="home"><span class="ms">home</span><span data-k="t_home">Home</span></a>
+  <a href="#shop" data-tab="shop"><span class="ms">coffee</span><span data-k="nav_shop">Shop</span></a>
+  <a href="#subscribe" data-tab="subscribe"><span class="ms">autorenew</span><span data-k="t_sub">Subscribe</span></a>
+  <button id="tab-cart"><span class="ms">shopping_bag</span><span data-k="cart">Cart</span><span class="count" id="cart-count2"></span></button>
+  <a href="#account" data-tab="account"><span class="ms">receipt_long</span><span data-k="orders">Orders</span></a>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Cart" aria-hidden="true">
+  <div class="dh"><h2 id="cart-title">Your cart</h2><button class="icon" id="cart-close" aria-label="Close cart"><span class="ms">close</span></button></div>
+  <div class="ship" id="cart-ship"></div>
+  <div class="dl" id="cart-lines"></div>
+  <div class="df" id="cart-foot"></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
