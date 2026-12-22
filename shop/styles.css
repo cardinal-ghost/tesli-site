@@ -327,3 +327,32 @@ footer .fine{grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px;
 .bump{animation:bump .3s}
 @keyframes bump{50%{transform:scale(1.25)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- motion effects (effects.js) ---------- */
+/* 1. vapour text band at the top of the home page */
+.vapor-band{background:var(--esp);color:var(--bg);font-family:var(--serif);font-weight:500;overflow:hidden}
+.vapor{height:clamp(120px,20vw,230px);max-width:1280px;margin:0 auto;position:relative}
+.vapor canvas{display:block;position:absolute;inset:0}
+/* 2. the line that draws itself while scrolling */
+.scrollart{position:relative}
+.scrollart>section{position:relative;z-index:1}
+.sline{position:absolute;z-index:0;top:clamp(160px,30vw,420px);right:-22%;width:min(1150px,110%);height:auto;pointer-events:none;overflow:visible}
+.sline path{stroke:rgb(189 86 35/.28);stroke-dasharray:.08 1;transition:stroke-dasharray .12s linear}
+@media(max-width:699px){.sline{right:-55%;width:170%}}
+@media(max-width:1279px){.scrollart{overflow-x:clip}}
+html{overflow-x:clip}
+/* 3. elastic gallery: photos stretch open with a springy overshoot */
+.egal{display:flex;gap:10px;height:clamp(380px,46vw,540px)}
+.egal figure{position:relative;flex:1 1 0;margin:0;border-radius:8px;overflow:hidden;cursor:pointer;background:var(--mid);transition:flex-grow .9s cubic-bezier(.34,1.56,.64,1)}
+.egal figure.on,.egal figure:hover,.egal figure:focus-visible{flex-grow:5}
+.egal:hover figure.on:not(:hover){flex-grow:1}
+.egal img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:transform .9s cubic-bezier(.34,1.56,.64,1),filter .5s;filter:saturate(.75)}
+.egal figure.on img,.egal figure:hover img{transform:scale(1);filter:none}
+.egal figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 18px 16px;color:#FCF9F4;font-family:var(--serif);font-size:20px;line-height:1.25;background:linear-gradient(transparent,rgb(42 30 23/.75));opacity:0;transform:translateY(12px);transition:opacity .4s,transform .6s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.egal figcaption span{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.08em;opacity:.8;margin-bottom:2px}
+.egal figure.on figcaption,.egal figure:hover figcaption{opacity:1;transform:none}
+.egal:hover figure.on:not(:hover) figcaption{opacity:0}
+@media(max-width:699px){.egal{flex-direction:column;height:620px;gap:8px}}
+/* 4. parallax: photos get room to move inside their frames */
+[data-speed]{will-change:transform}
+@media(prefers-reduced-motion:reduce){.egal figure,.egal img,.egal figcaption,.sline path{transition:none}[data-speed]{transform:none!important}}
