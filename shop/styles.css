@@ -508,3 +508,13 @@ header nav a{white-space:nowrap}
 .logo em{font-style:normal;font-family:var(--caps);text-transform:uppercase;font-size:10px;font-weight:700;letter-spacing:.18em;color:var(--cu)}
 @media(max-width:420px){.logo{flex-direction:column;gap:0;line-height:1}.logo b{font-size:22px}.logo em{font-size:8px;letter-spacing:.14em}}
 footer .logo{flex-direction:column;gap:2px}
+
+/* customer account (Google sign-in) */
+.acc{margin-bottom:24px}
+.acc .mute{max-width:60ch}
+.gbtn{display:inline-flex;align-items:center;gap:12px;background:#fff;color:#1f1f1f;border-color:#747775;text-transform:none;letter-spacing:0;font-weight:500}
+.gbtn:hover{background:#f6f6f6;color:#1f1f1f}
+.acc-me{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.acc-me img,.acc-me .ms{width:56px;height:56px;border-radius:50%;object-fit:cover;font-size:56px;color:var(--mute)}
+header a.icon img.avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;display:block}
+.acc .err{color:#b3261e;min-height:1em}

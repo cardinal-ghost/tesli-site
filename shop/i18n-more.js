@@ -45,7 +45,20 @@ add("en", {
   post1:"Tesli means seed. Every coffee bean is one. Coming soon to Tbilisi: a quiet café that roasts its own coffee. Follow us to see it grow.",
   post2:"Our shelf needs books. Bring one in opening week and your espresso is on us. First 50 guests.",
   post3:"We open soon at {addr}. Come in for one cup, stay for a chapter. Free tasting all weekend.",
-  follow:"Follow us on Instagram"
+  follow:"Follow us on Instagram",
+  acc_t:"Your account",
+  acc_why:"Sign in with Google to see all your orders on any device and check out faster. One sign-in works for the café site too.",
+  acc_google:"Continue with Google",
+  acc_err:"Google sign-in isn't available right now. Please try again later.",
+  acc_hi:"Signed in as {e}",
+  acc_name:"Name",
+  acc_phone:"Phone",
+  acc_addr:"Delivery address",
+  acc_save:"Save details",
+  acc_saved:"Saved",
+  acc_out:"Sign out",
+  acc_p:"Orders from your account and from this browser.",
+  acc_note:"We use your Google name, email and photo only for your orders."
 });
 
 add("ru", {
@@ -89,7 +102,20 @@ add("ru", {
   post1:"«Тесли» значит «семя». Каждое кофейное зерно — семя. Скоро в Тбилиси: тихое кафе, которое само обжаривает кофе. Подписывайтесь, чтобы увидеть, как оно растёт.",
   post2:"Нашей полке нужны книги. Принесите книгу в неделю открытия — эспрессо за наш счёт. Для первых 50 гостей.",
   post3:"Скоро открываемся: {addr}. Заходите на одну чашку, останьтесь на главу. Бесплатная дегустация все выходные.",
-  follow:"Мы в Instagram"
+  follow:"Мы в Instagram",
+  acc_t:"Ваш аккаунт",
+  acc_why:"Войдите через Google, чтобы видеть все заказы на любом устройстве и оформлять их быстрее. Этот же вход работает и на сайте кафе.",
+  acc_google:"Войти через Google",
+  acc_err:"Вход через Google сейчас недоступен. Попробуйте позже.",
+  acc_hi:"Вы вошли как {e}",
+  acc_name:"Имя",
+  acc_phone:"Телефон",
+  acc_addr:"Адрес доставки",
+  acc_save:"Сохранить",
+  acc_saved:"Сохранено",
+  acc_out:"Выйти",
+  acc_p:"Заказы из вашего аккаунта и из этого браузера.",
+  acc_note:"Имя, email и фото из Google мы используем только для ваших заказов."
 });
 
 add("ka", {
@@ -133,7 +159,20 @@ add("ka", {
   post1:"ყავის ყოველი მარცვალი თესლია. მალე თბილისში: წყნარი კაფე, სადაც ყავას ადგილზე ვხალავთ. გამოგვყევით.",
   post2:"ჩვენს თაროს წიგნები სჭირდება. გახსნის კვირაში მოგვიტანეთ წიგნი და ესპრესო ჩვენგან იქნება. პირველი 50 სტუმრისთვის.",
   post3:"მალე ვიხსნებით: {addr}. შემოიარეთ ერთ ფინჯანზე, დარჩით ერთი თავის წასაკითხად. უფასო დეგუსტაცია მთელი შაბათ-კვირა.",
-  follow:"გამოგვყევით Instagram-ზე"
+  follow:"გამოგვყევით Instagram-ზე",
+  acc_t:"თქვენი ანგარიში",
+  acc_why:"შედით Google-ით, რომ ნებისმიერ მოწყობილობაზე ნახოთ ყველა შეკვეთა და უფრო სწრაფად შეუკვეთოთ. ეს შესვლა კაფეს საიტზეც მუშაობს.",
+  acc_google:"Google-ით შესვლა",
+  acc_err:"Google-ით შესვლა ახლა ვერ ხერხდება. სცადეთ მოგვიანებით.",
+  acc_hi:"შესული ხართ როგორც {e}",
+  acc_name:"სახელი",
+  acc_phone:"ტელეფონი",
+  acc_addr:"მიწოდების მისამართი",
+  acc_save:"შენახვა",
+  acc_saved:"შენახულია",
+  acc_out:"გასვლა",
+  acc_p:"შეკვეთები თქვენი ანგარიშიდან და ამ ბრაუზერიდან.",
+  acc_note:"Google-ის სახელს, ელფოსტას და ფოტოს ვიყენებთ მხოლოდ თქვენი შეკვეთებისთვის."
 });
 
 add("az", {
@@ -177,6 +216,19 @@ add("az", {
   post1:"Tesli toxum deməkdir. Hər qəhvə dəni bir toxumdur. Tezliklə Tbilisidə: qəhvəsini özü qovuran sakit kafe. Necə böyüdüyünü görmək üçün bizi izləyin.",
   post2:"Rəfimizə kitab lazımdır. Açılış həftəsində bir kitab gətirin, espresso bizdən. İlk 50 qonaq üçün.",
   post3:"Tezliklə açılırıq: {addr}. Bir fincan üçün gəlin, bir fəsil üçün qalın. Bütün həftəsonu pulsuz dequstasiya.",
-  follow:"Bizi Instagram-da izləyin"
+  follow:"Bizi Instagram-da izləyin",
+  acc_t:"Hesabınız",
+  acc_why:"Bütün sifarişlərinizi istənilən cihazda görmək və daha tez sifariş vermək üçün Google ilə daxil olun. Bu giriş kafe saytında da işləyir.",
+  acc_google:"Google ilə daxil ol",
+  acc_err:"Google ilə giriş hazırda mümkün deyil. Bir az sonra yenidən cəhd edin.",
+  acc_hi:"{e} kimi daxil olmusunuz",
+  acc_name:"Ad",
+  acc_phone:"Telefon",
+  acc_addr:"Çatdırılma ünvanı",
+  acc_save:"Yadda saxla",
+  acc_saved:"Yadda saxlanıldı",
+  acc_out:"Çıxış",
+  acc_p:"Hesabınızdan və bu brauzerdən verilən sifarişlər.",
+  acc_note:"Google adınızı, e-poçtunuzu və şəklinizi yalnız sifarişləriniz üçün istifadə edirik."
 });
 })();

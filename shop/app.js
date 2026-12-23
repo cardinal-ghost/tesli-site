@@ -8,7 +8,9 @@ const GR = ["whole","espresso","moka","filter","press","turkish"];
 const ERRS = ["invalid_name","invalid_phone","invalid_email","address_required","invalid_region","unknown_product","invalid_size","too_many_orders","invalid_payment","invalid_session"];
 
 const cfg = window.TESLI_CONFIG, PH = cfg.photos || {};
-const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {auth:{persistSession:false}});
+// The session is shared with the café site (same address, same storage), so one Google sign-in works on both.
+const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {auth:{persistSession:true, detectSessionInUrl:true, flowType:"implicit"}});
+const AU = {s:null, prof:null, err:""};
 
 // ALL = every product sold here; P = coffee beans, G = accessories ("gear"), K = barista courses
 let ALL = [], P = [], G = [], K = [], RG = [], SET = {}, FREE = 80, DISC = .15;
@@ -466,12 +468,78 @@ V.order = async token => {
   </div>
   <div class="row" style="margin-top:24px;gap:12px"><a class="btn" href="#shop">${t("keep")}</a><a class="btn ghost" href="#account">${t("orders")}</a></div></div>`;
 };
+/* ---------- customer account (Google sign-in via Supabase Auth) ---------- */
+const G_LOGO = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6C12.3 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.8A14.5 14.5 0 0 1 9.5 24c0-1.7.3-3.3.9-4.8l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.7-3.9-13.6-9.4l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>`;
+async function loadProfile(){
+  AU.prof = null; const u = AU.s?.user; if (!u) return;
+  let {data} = await sb.from("customers").select("id,email,full_name,avatar_url,phone,address,lang").eq("id", u.id).maybeSingle();
+  if (!data) { // safety net if the sign-up trigger did not run
+    const m = u.user_metadata || {};
+    data = (await sb.from("customers").insert({id:u.id, email:u.email, provider:(u.app_metadata || {}).provider || "google",
+      full_name:(m.full_name || m.name || "").slice(0,80) || null, avatar_url:m.avatar_url || m.picture || null, lang:S.lang}).select("id,email,full_name,avatar_url,phone,address,lang").maybeSingle()).data;
+  }
+  AU.prof = data || {id:u.id, email:u.email, full_name:(u.user_metadata || {}).full_name};
+  const f = S.form, p = AU.prof; // prefill checkout, never overwrite what the customer typed
+  if (!f.name && p.full_name) f.name = p.full_name; if (!f.email && p.email) f.email = p.email;
+  if (!f.phone && p.phone) f.phone = p.phone; if (!f.addr && p.address) f.addr = p.address; save();
+}
+function authUI(){
+  const a = document.querySelector('header a.icon[href="#account"]'); if (!a) return;
+  const img = AU.prof?.avatar_url;
+  a.innerHTML = img ? `<img src="${esc(img)}" alt="" referrerpolicy="no-referrer" class="avatar">` : `<span class="ms">${AU.s ? "account_circle" : "person"}</span>`;
+}
+async function refreshAuth(s){
+  AU.s = s; try { await loadProfile(); } catch(e) { console.warn(e); }
+  authUI(); if (["account"].includes(location.hash.slice(1))) route(true);
+}
+async function googleIn(btn){
+  btn.disabled = true; AU.err = "";
+  try { sessionStorage.setItem("tesli-after-login", location.hash || "#account"); } catch(e) {}
+  const {data, error} = await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo:location.origin + location.pathname, queryParams:{prompt:"select_account"}, skipBrowserRedirect:true}});
+  if (error || !data?.url) { btn.disabled = false; $("acc-err").textContent = t("acc_err"); console.warn("Google sign-in:", error); return; }
+  location.href = data.url;
+}
+function accBox(){
+  const p = AU.prof;
+  if (!AU.s || !p) return `<section class="box cos acc"><h2>${t("acc_t")}</h2><p class="mute">${t("acc_why")}</p>
+    <button class="btn gbtn" id="g-in" type="button">${G_LOGO}<span>${t("acc_google")}</span></button>
+    <p class="small mute" style="margin-top:12px">${t("acc_note")}</p><p class="small err" id="acc-err" role="alert">${esc(AU.err)}</p></section>`;
+  return `<section class="box cos acc"><div class="acc-me">${p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="" referrerpolicy="no-referrer">` : ic("account_circle")}
+    <div><h2 style="margin:0">${esc(p.full_name || p.email || "")}</h2><p class="small mute" style="margin:2px 0 0">${t("acc_hi", {e:esc(p.email || "")})}</p></div></div>
+    <form id="acc-form" novalidate><div class="f2">
+     <div class="w"><label for="a-name">${t("acc_name")}</label><input id="a-name" maxlength="80" autocomplete="name" value="${esc(p.full_name || "")}"></div>
+     <div class="w"><label for="a-phone">${t("acc_phone")}</label><input id="a-phone" maxlength="20" type="tel" autocomplete="tel" value="${esc(p.phone || "")}"></div>
+     <div class="w"><label for="a-addr">${t("acc_addr")}</label><input id="a-addr" maxlength="300" autocomplete="street-address" value="${esc(p.address || "")}"></div></div>
+     <div class="row" style="gap:12px;margin-top:16px;align-items:center"><button class="btn">${t("acc_save")}</button><button class="btn ghost" id="g-out" type="button">${t("acc_out")}</button><span class="small mute" id="acc-msg" role="status"></span></div>
+    </form></section>`;
+}
+async function saveProfile(e){
+  e.preventDefault(); const b = e.target.querySelector("button"); b.disabled = true;
+  const row = {full_name:$("a-name").value.trim().slice(0,80) || null, phone:$("a-phone").value.trim().slice(0,20) || null, address:$("a-addr").value.trim().slice(0,300) || null, lang:S.lang};
+  const {error} = await sb.from("customers").update(row).eq("id", AU.s.user.id);
+  b.disabled = false; $("acc-msg").textContent = error ? t("order_fail") : t("acc_saved");
+  if (!error) { Object.assign(AU.prof, row); const f = S.form; if (row.full_name) f.name = row.full_name; if (row.phone) f.phone = row.phone; if (row.address) f.addr = row.address; save(); }
+}
+async function initAuth(){
+  const h = location.hash, back = h.includes("access_token=") || h.includes("error_description=");
+  if (h.includes("error_description=")) AU.err = t("acc_err");
+  const {data} = await sb.auth.getSession(); // also reads the session Google sent back in the address
+  if (back) { let to = "#account"; try { to = sessionStorage.getItem("tesli-after-login") || to; sessionStorage.removeItem("tesli-after-login"); } catch(e) {}
+    history.replaceState(null, "", location.pathname + location.search + to); }
+  await refreshAuth(data.session);
+  sb.auth.onAuthStateChange((ev, s) => { if (ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "USER_UPDATED") setTimeout(() => refreshAuth(s), 0); });
+}
+
 V.account = async () => {
-  const list = await Promise.all(S.orders.slice(0,20).map(async x => ({...x, o:await fetchOrder(x.token)})));
-  const ok = list.filter(x => x.o);
+  let mine = [];
+  if (AU.s) { const {data} = await sb.from("orders").select("public_token").eq("customer_id", AU.s.user.id).eq("channel","shop").order("created_at",{ascending:false}).limit(30); mine = (data || []).map(o => o.public_token); }
+  const toks = [...new Set([...mine, ...S.orders.map(x => x.token)])].slice(0,20);
+  const list = await Promise.all(toks.map(async token => ({token, o:await fetchOrder(token)})));
+  const ok = list.filter(x => x.o).sort((a,b) => new Date(b.o.created_at) - new Date(a.o.created_at));
   const subs = ok.flatMap(x => (x.o.items || []).filter(i => i.freq).map(i => ({...i, no:x.o.order_no})));
   return `<div class="wrap">
   <div class="pagehead"><h1>${t("orders")}</h1><p>${t("acc_p")}</p></div>
+  ${accBox()}
   <div class="two">
   <section class="box cos"><h2>${t("orders")}</h2><div class="olist">${ok.length ? ok.map(x => `<div><span><a href="#order-${esc(x.token)}" style="font-family:var(--serif);font-size:18px">${esc(x.o.order_no)}</a> · <span class="mute small">${fmt(x.o.created_at)}</span><br><span class="badge" style="margin-top:6px">${esc(statusLabel(x.o.status, x.o.method === "pickup"))}</span></span><span class="row" style="gap:12px"><span class="price" style="font-size:18px">${money(x.o.total)}</span><button class="btn ghost sm" data-reorder="${esc(x.token)}">${t("reorder")}</button></span></div>`).join("") : `<p class="mute">${t("no_orders")}</p><a class="btn" href="#shop">${t("shop_coffee")}</a>`}</div></section>
   <section class="box cos"><h2>${t("nav_sub")}</h2>${subs.length ? `<div class="olist">${subs.map(s => `<div><span><b style="font-family:var(--serif);font-weight:400;font-size:18px">${esc(itemName(s))}</b><br><span class="small mute">${sizeLabel(s.size)} · ${esc(grindLabel(s.grind))} · ${t("meta_sub", {w:s.freq})} · ${t("from_order", {no:esc(s.no)})}</span></span></div>`).join("")}</div><p class="small mute" style="margin-top:12px">${t("sub_change")}</p>` : `<p class="mute">${t("no_subs")}</p><a class="btn ghost" href="#subscribe">${t("start_sub")}</a>`}</section>
@@ -553,6 +621,8 @@ document.addEventListener("click", e => {
   if (e.target.closest("#pd-add")) { addLine({id:pd.id, size:pd.size, grind:pd.grind, freq:pd.freq, qty:pd.qty}); return; }
   const cq = e.target.closest("[data-cq]"); if (cq) { const i = +cq.dataset.cq, l = S.cart[i]; l.qty = Math.min(maxQty(l), l.qty + Number(cq.dataset.d)); if (l.qty < 1) S.cart.splice(i, 1); save(); drawCart(); return; }
   const rm = e.target.closest("[data-rm]"); if (rm) { S.cart.splice(+rm.dataset.rm, 1); save(); drawCart(); return; }
+  const gi = e.target.closest("#g-in"); if (gi) { googleIn(gi); return; }
+  if (e.target.closest("#g-out")) { sb.auth.signOut().then(() => { AU.s = null; AU.prof = null; authUI(); route(true); }); return; }
   if (e.target.closest("#cart-btn,#tab-cart")) { openCart(true); return; }
   if (e.target.closest("#cart-close,#scrim,[data-close]")) { openCart(false); return; }
   if (e.target.closest("#sub-next")) { S.sub.step++; route(true); return; }
@@ -583,6 +653,7 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("submit", e => {
   if (e.target.id === "co") placeOrder(e);
+  if (e.target.id === "acc-form") saveProfile(e);
   if (e.target.id === "ws") {
     e.preventDefault(); const name = $("w-name").value.trim(); $("w-name").classList.toggle("invalid", !name);
     if (!name) { $("ws-msg").textContent = t("biz_need"); return; }
@@ -621,6 +692,7 @@ async function start(){
   FREE = Number(SET.shop_free_shipping ?? 80); DISC = Number(SET.shop_sub_discount ?? .15);
   if (SET.whatsapp) $("ft-wa").href = "https://wa.me/" + String(SET.whatsapp).replace(/\D/g, ""); else $("ft-wa").remove();
   if (SET.instagram) $("ft-ig").href = SET.instagram; else $("ft-ig").remove();
+  await initAuth().catch(e => console.warn("auth:", e));
   applyLang(); drawCart(); route(true);
 }
 start();
