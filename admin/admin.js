@@ -233,8 +233,8 @@
       .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, (p) => {
         if (p.eventType === "INSERT") {
           toast(`New order #${p.new.id} — ${p.new.customer_name}`);
-          document.title = `(${p.new.id}) New order · Tesli admin`;
-          setTimeout(() => { document.title = "Tesli admin"; }, 8000);
+          document.title = `(${p.new.id}) New order · Tesli Coffee Roasters admin`;
+          setTimeout(() => { document.title = "Tesli Coffee Roasters admin"; }, 8000);
         }
         refreshNewCount();
         if (currentView === "orders") loadOrders();
