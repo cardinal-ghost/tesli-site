@@ -83,7 +83,7 @@ function bagSVG(p){
   <rect x="54" y="78" width="92" height="128" rx="3" fill="#FCF9F4"/>
   <rect x="54" y="78" width="92" height="10" fill="${c}"/>
   <text x="100" y="114" text-anchor="middle" font-family="Newsreader,Georgia,serif" font-weight="600" font-size="22" fill="#1C1C19">Tesli</text>
-  <text x="100" y="127" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="7" letter-spacing="1.5" fill="#56423A">COFFEE &amp; SEEDS${p.label_no ? " · №" + esc(p.label_no) : ""}</text>
+  <text x="100" y="127" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="7" letter-spacing="1.5" fill="#56423A">COFFEE ROASTERS${p.label_no ? " · №" + esc(p.label_no) : ""}</text>
   <line x1="70" y1="136" x2="130" y2="136" stroke="#DDC0B6"/>
   <text x="100" y="155" text-anchor="middle" font-family="Newsreader,Georgia,serif" font-size="15" fill="${shade(c,.8)}">${a.toUpperCase()}</text>
   <text x="100" y="170" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="${b.length > 18 ? 6.5 : 8}" letter-spacing="1" fill="#1C1C19">${b.toUpperCase()}</text>
@@ -137,7 +137,7 @@ V.home = () => `<section class="hills-band" style="background-image:linear-gradi
   <section class="lt-band" style="background-image:linear-gradient(rgb(28 20 15/.58),rgb(28 20 15/.7)),url('${galSrc(3)}')"><div class="wrap">${kick(t("band_s"), t("o1_t"))}<p>${t("o1_rule")}</p><a class="btn onphoto" href="#offers">${t("band_btn")}</a></div></section>
   <div class="wrap">
   <section class="sec" style="padding-top:clamp(40px,6vw,72px)"><div class="story">
-    <div><span class="eyebrow">${t("story_eb")}</span><h2>Tesli — Coffee &amp; seeds<br><span class="mute">თესლი — აქ შემწვარი</span></h2><p>${t("story_p")}</p>
+    <div><span class="eyebrow">${t("story_eb")}</span><h2>Tesli Coffee Roasters<br><span class="mute">თესლი — აქ შემწვარი</span></h2><p>${t("story_p")}</p>
       <a class="link" href="#roastery">${t("visit_cafe")} ${ic("arrow_forward")}</a></div>
     <div class="photos">${photo("cafe", t("visit_cafe"))}${photo("roaster", t("story_eb"))}</div>
   </div></section>
