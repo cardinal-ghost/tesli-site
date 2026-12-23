@@ -681,3 +681,8 @@ h3 { font-size: 25px; font-weight: 600; line-height: 1.15; }
   .js .reveal { opacity: 1; }
   .hero-layer { transform: none; }
 }
+
+/* brand: Tesli Coffee Roasters */
+.brand-sub { font: 700 10px/1.2 "Raleway", "Noto Sans", system-ui, sans-serif; text-transform: uppercase; letter-spacing: .18em; color: var(--band-gold); white-space: nowrap; }
+.site-footer .brand-sub { color: inherit; opacity: .75; }
+@media (max-width: 600px) { .site-header .brand-sub { display: none; } }
