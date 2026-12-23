@@ -82,7 +82,7 @@ const STRINGS = {
     acc_signout: "Sign out", acc_signed_out: "You are signed out",
     acc_err: "Google sign-in is not available right now. Please try again later.",
     st_new: "New", st_preparing: "Preparing", st_ready: "Ready", st_done: "Done", st_cancelled: "Cancelled",
-    wa_greeting: "Hello Tesli! I'd like to order:",
+    wa_greeting: "Hello Tesli Coffee Roasters! I'd like to order:",
     wa_total: "Total", wa_name: "Name", wa_phone: "Phone", wa_method: "Method", wa_address: "Address", wa_note: "Note"
   },
 
@@ -163,7 +163,7 @@ const STRINGS = {
     acc_signout: "Çıxış", acc_signed_out: "Hesabdan çıxdınız",
     acc_err: "Google ilə giriş hazırda mümkün deyil. Bir az sonra yenidən cəhd edin.",
     st_new: "Yeni", st_preparing: "Hazırlanır", st_ready: "Hazırdır", st_done: "Tamamlandı", st_cancelled: "Ləğv edildi",
-    wa_greeting: "Salam, Tesli! Sifariş vermək istəyirəm:",
+    wa_greeting: "Salam, Tesli Coffee Roasters! Sifariş vermək istəyirəm:",
     wa_total: "Cəmi", wa_name: "Ad", wa_phone: "Telefon", wa_method: "Üsul", wa_address: "Ünvan", wa_note: "Qeyd"
   },
 
@@ -244,7 +244,7 @@ const STRINGS = {
     acc_signout: "Выйти", acc_signed_out: "Вы вышли из аккаунта",
     acc_err: "Вход через Google сейчас недоступен. Попробуйте позже.",
     st_new: "Новый", st_preparing: "Готовится", st_ready: "Готов", st_done: "Выполнен", st_cancelled: "Отменён",
-    wa_greeting: "Здравствуйте, Tesli! Хочу заказать:",
+    wa_greeting: "Здравствуйте, Tesli Coffee Roasters! Хочу заказать:",
     wa_total: "Итого", wa_name: "Имя", wa_phone: "Телефон", wa_method: "Способ", wa_address: "Адрес", wa_note: "Комментарий"
   },
 
@@ -325,7 +325,7 @@ const STRINGS = {
     acc_signout: "გასვლა", acc_signed_out: "თქვენ გამოხვედით ანგარიშიდან",
     acc_err: "Google-ით შესვლა ახლა მიუწვდომელია. სცადეთ მოგვიანებით.",
     st_new: "ახალი", st_preparing: "მზადდება", st_ready: "მზადაა", st_done: "დასრულებული", st_cancelled: "გაუქმებული",
-    wa_greeting: "გამარჯობა, Tesli! მსურს შევუკვეთო:",
+    wa_greeting: "გამარჯობა, Tesli Coffee Roasters! მსურს შევუკვეთო:",
     wa_total: "სულ", wa_name: "სახელი", wa_phone: "ტელეფონი", wa_method: "მიღება", wa_address: "მისამართი", wa_note: "კომენტარი"
   }
 };
