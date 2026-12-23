@@ -17,10 +17,11 @@
 
   const cfg = window.TESLI_SUPABASE;
   // own storage key, so an admin session never mixes with a customer's Google session on the website
-  const sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { storageKey: "tesli-admin-auth", detectSessionInUrl: false } });
+  // detectSessionInUrl: reads the session Google sends back after "Sign in with Google"
+  const sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { storageKey: "tesli-admin-auth", detectSessionInUrl: true, flowType: "implicit" } });
 
   const LANGS = ["en", "az", "ru", "ka"];
-  const PERMS = { orders: "Orders", clients: "Clients", menu: "Menu & beans", reports: "Reports & site info" };
+  const PERMS = { orders: "Orders", clients: "Clients", menu: "Menu, beans & shop products", reports: "Reports & site info" };
   const ROLES = {
     main: { label: "Main admin", help: "Controls everything, including adding and removing admins." },
     support: { label: "Supporting admin", help: "Can only open the sections you tick below." },
@@ -44,6 +45,7 @@
     site: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     admins: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
     activity: '<path d="M3 12h4l3 7 4-14 3 7h4"/>',
+    shop: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
     account: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
   };
   const VIEWS = [
@@ -52,6 +54,7 @@
     { id: "clients", label: "Clients", ok: () => can("clients"), render: viewClients },
     { id: "customers", label: "Registered", ok: () => can("clients"), render: viewCustomers },
     { id: "menu", label: "Menu & beans", ok: () => can("menu"), render: viewMenu },
+    { id: "shop", label: "Shop: gear & courses", ok: () => can("menu"), render: viewShop },
     { id: "site", label: "Site info", ok: () => can("reports"), render: viewSite },
     { id: "admins", label: "Admins", ok: isMain, render: viewAdmins },
     { id: "activity", label: "Activity log", ok: isMain, render: viewActivity },
@@ -136,7 +139,10 @@
   }
 
   async function start() {
-    const { data: { session } } = await sb.auth.getSession();
+    const h = location.hash, back = /access_token=|error_description=/.test(h);
+    const { data: { session } } = await sb.auth.getSession(); // also picks up a Google sign-in
+    if (back) history.replaceState(null, "", location.pathname + location.search);
+    if (/error_description=/.test(h)) { show("login"); $("#login-form .form-error").textContent = "Google sign-in did not finish. Please try again."; return; }
     if (session) return enter();
     try {
       const st = await fn("status");
@@ -149,6 +155,7 @@
   async function enter() {
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return show("login");
+    try { await sb.rpc("claim_admin"); } catch (e) { /* not on the invite list: checked below */ }
     const { data, error } = await sb.from("admins").select("*").eq("user_id", user.id).maybeSingle();
     if (error || !data || !data.active) {
       await sb.auth.signOut();
@@ -181,6 +188,15 @@
       await enter();
     } catch (ex) { err.textContent = errText(ex); }
     btn.disabled = false;
+  });
+
+  $("#google-admin").addEventListener("click", async (e) => {
+    const b = e.currentTarget, err = $("#login-form .form-error");
+    b.disabled = true; err.textContent = "";
+    const { data, error } = await sb.auth.signInWithOAuth({ provider: "google",
+      options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: "select_account" }, skipBrowserRedirect: true } });
+    if (error || !data || !data.url) { b.disabled = false; err.textContent = "Google sign-in is not available right now."; return; }
+    location.href = data.url;
   });
 
   $("#login-form").addEventListener("submit", async (e) => {
@@ -311,7 +327,20 @@
   /* ==========================================================
      ORDERS
      ========================================================== */
-  let ordersFilter = "active", ordersSearch = "";
+  let ordersFilter = "active", ordersSearch = "", ordersChannel = "all", REGIONS = null;
+  const SHOP_STATUS = { new: "New", preparing: "Packing", ready: "Shipped", done: "Delivered", cancelled: "Cancelled" };
+  const statusLabel = (o) => o.channel !== "shop" ? STATUS[o.status]
+    : o.method === "pickup" && o.status === "ready" ? "Ready for pickup" : o.method === "pickup" && o.status === "done" ? "Picked up" : SHOP_STATUS[o.status];
+  const nextStep = (o) => {
+    if (o.channel !== "shop") return NEXT[o.status];
+    const pick = o.method === "pickup";
+    return { new: ["preparing", "Start packing"], preparing: ["ready", pick ? "Ready for pickup" : "Mark shipped"], ready: ["done", pick ? "Picked up" : "Delivered"] }[o.status];
+  };
+  const sessText = (s) => { const d = new Date(String(s).replace(" ", "T") + ":00+04:00");
+    return isNaN(d) ? String(s || "") : d.toLocaleString("en-GB", { timeZone: "Asia/Tbilisi", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }); };
+  const lineInfo = (i) => i.kind === "bean" ? ` <small>(${esc(i.size)} g · ${esc(i.grind || "whole")}${i.freq ? ` · every ${esc(i.freq)} wk` : ""})</small>`
+    : i.kind === "course" ? ` <small>(course · ${esc(sessText(i.session))})</small>`
+    : i.kind === "gear" && i.size && String(i.size) !== "1" ? ` <small>(${esc(i.size)})</small>` : "";
   async function viewOrders(el) {
     el.innerHTML = `
       <div class="toolbar">
@@ -319,13 +348,23 @@
           ${[["active", "Active"], ["done", "Done"], ["cancelled", "Cancelled"], ["all", "All"]].map(([k, l]) =>
             `<button type="button" data-f="${k}" class="${k === ordersFilter ? "on" : ""}">${l}</button>`).join("")}
         </div>
-        <div class="grow"><input type="search" id="ord-search" placeholder="Search name or phone…" value="${esc(ordersSearch)}"></div>
+        <div class="seg" id="ord-chan">
+          ${[["all", "Café + shop"], ["cafe", "Café"], ["shop", "Online shop"]].map(([k, l]) =>
+            `<button type="button" data-c="${k}" class="${k === ordersChannel ? "on" : ""}">${l}</button>`).join("")}
+        </div>
+        <div class="grow"><input type="search" id="ord-search" placeholder="Search name, phone or email…" value="${esc(ordersSearch)}"></div>
       </div>
       <div class="orders" id="orders-list"></div>`;
     $("#ord-filter").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       ordersFilter = b.dataset.f;
       $$("#ord-filter button").forEach((x) => x.classList.toggle("on", x === b));
+      loadOrders();
+    });
+    $("#ord-chan").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      ordersChannel = b.dataset.c;
+      $$("#ord-chan button").forEach((x) => x.classList.toggle("on", x === b));
       loadOrders();
     });
     let t;
@@ -337,11 +376,13 @@
   async function loadOrders() {
     const list = $("#orders-list");
     if (!list) return;
+    if (!REGIONS) { const r = await sb.from("shipping_regions").select("id,name"); REGIONS = Object.fromEntries((r.data || []).map((x) => [x.id, (x.name || {}).en || x.id])); }
     let q = sb.from("orders").select("*").order("created_at", { ascending: false }).limit(200);
+    if (ordersChannel !== "all") q = q.eq("channel", ordersChannel);
     if (ordersFilter === "active") q = q.in("status", ["new", "preparing", "ready"]);
     else if (ordersFilter !== "all") q = q.eq("status", ordersFilter);
     const s = ordersSearch.replace(/[,()%*\\]/g, "");
-    if (s) q = q.or(`customer_name.ilike.%${s}%,customer_phone.ilike.%${s}%`);
+    if (s) q = q.or(`customer_name.ilike.%${s}%,customer_phone.ilike.%${s}%,email.ilike.%${s}%`);
     const { data, error } = await q;
     if (error) { list.innerHTML = `<p class="form-error">${esc(errText(error))}</p>`; return; }
     if (!data.length) { list.innerHTML = '<p class="empty" style="grid-column:1/-1">No orders here.</p>'; return; }
@@ -349,20 +390,22 @@
   }
 
   function orderCard(o) {
-    const next = NEXT[o.status];
+    const next = nextStep(o), shop = o.channel === "shop";
     const items = (o.items || []).map((i) => `
-      <li><span>${i.qty} × ${esc(i.name)}${i.kind === "bean" ? ` <small>(${esc(i.size)} g · ${esc(i.grind)})</small>` : ""}</span>
+      <li><span>${i.qty} × ${esc(i.name)}${lineInfo(i)}</span>
       <span>${money(i.line_total)}</span></li>`).join("");
     return `
     <article class="order st-${o.status}" data-id="${o.id}">
       <div class="order-head">
-        <div><div class="order-no">#${o.id}</div><div class="order-time">${when(o.created_at)}</div></div>
-        <span class="status">${STATUS[o.status]}</span>
+        <div><div class="order-no">#${o.id} <span class="pill ch-${shop ? "shop" : "cafe"}">${shop ? "Online shop" : "Café"}</span></div><div class="order-time">${when(o.created_at)}</div></div>
+        <span class="status">${esc(statusLabel(o))}</span>
       </div>
       <div class="order-who">
         <b>${esc(o.customer_name)}</b>
         <a href="tel:${esc(o.customer_phone)}">${esc(o.customer_phone)}</a>
-        <span>${o.method === "delivery" ? "🚚 Delivery" : "☕ Pickup at café"}${o.address ? ` — ${esc(o.address)}` : ""}</span>
+        ${o.email ? `<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ""}
+        <span>${o.method === "delivery" ? (shop ? "📦 Shipping" : "🚚 Delivery") : "☕ Pickup at café"}${shop && o.region_id ? ` — ${esc((REGIONS || {})[o.region_id] || o.region_id)}` : ""}${o.address ? ` — ${esc(o.address)}` : ""}</span>
+        ${shop ? `<span class="muted small">Payment: ${esc({ cash: o.method === "pickup" ? "at the café" : "cash on delivery", bank: "bank transfer", card: "card" }[o.payment] || o.payment || "—")} · Shipping ${Number(o.ship_fee) ? money(o.ship_fee) : "free"}${o.tracking_no ? ` · Tracking <b>${esc(o.tracking_no)}</b>` : ""}</span>` : ""}
       </div>
       <ul class="order-items">${items}</ul>
       ${o.note ? `<p class="order-note">${esc(o.note)}</p>` : ""}
@@ -370,6 +413,7 @@
         <span class="order-total">${money(o.total)}</span>
         <div class="order-actions">
           ${next ? `<button class="btn btn-primary" data-set="${next[0]}">${next[1]}</button>` : ""}
+          ${shop && o.method === "delivery" && o.status !== "cancelled" ? `<button class="btn btn-ghost" data-track="${esc(o.tracking_no || "")}">${o.tracking_no ? "Edit tracking" : "Add tracking no."}</button>` : ""}
           ${["new", "preparing", "ready"].includes(o.status) ? `<button class="btn btn-ghost" data-set="cancelled">Cancel</button>` : ""}
           ${["done", "cancelled"].includes(o.status) ? `<button class="btn btn-ghost" data-set="new">Reopen</button>` : ""}
           ${isMain() ? `<button class="btn btn-danger" data-del>Delete</button>` : ""}
@@ -388,6 +432,13 @@
         const { error } = await sb.from("orders").update({ status: b.dataset.set }).eq("id", id);
         if (error) throw error;
         toast(`Order #${id}: ${STATUS[b.dataset.set]}`);
+      } else if (b.hasAttribute("data-track")) {
+        const cur = b.dataset.track || "";
+        const v = prompt(`Tracking number for order #${id} (the customer sees it on their order page). Leave empty to remove.`, cur);
+        if (v === null) { b.disabled = false; return; }
+        const { error } = await sb.from("orders").update({ tracking_no: v.trim().slice(0, 60) || null }).eq("id", id);
+        if (error) throw error;
+        toast(v.trim() ? `Order #${id}: tracking saved` : `Order #${id}: tracking removed`);
       } else if (b.hasAttribute("data-del")) {
         if (!confirm(`Delete order #${id} permanently? This cannot be undone.`)) { b.disabled = false; return; }
         const { error } = await sb.from("orders").delete().eq("id", id);
@@ -634,6 +685,147 @@
   }
 
   /* ==========================================================
+     SHOP: accessories ("gear") and barista courses
+     ========================================================== */
+  const GEAR_CATS = { scale: "Scales", filters: "Filters", pourover: "Pour-over", brewers: "Brewers", kettles: "Kettles", jugs: "Milk jugs", grinders: "Grinders & tampers" };
+  const GEAR_ICONS = ["scale", "filter", "dripper", "moka", "press", "kettle", "jug", "grinder", "tamper"];
+  const UNITS = { "": "pieces (1 = one item)", pcs: "pack size (pcs)", cups: "cups", ml: "ml" };
+  const LEVELS = { beginner: "Beginner", intermediate: "Intermediate", professional: "Professional" };
+
+  async function viewShop(el) {
+    const [pr, ord] = await Promise.all([
+      sb.from("products").select("*").in("kind", ["gear", "course"]).order("sort"),
+      sb.from("orders").select("items,status").eq("channel", "shop").neq("status", "cancelled").limit(2000)]);
+    if (pr.error) throw pr.error;
+    const data = pr.data, gear = data.filter((p) => p.kind === "gear"), courses = data.filter((p) => p.kind === "course");
+    const booked = {}; // "course-id|session" -> seats taken
+    for (const o of ord.data || []) for (const i of o.items || []) if (i.kind === "course") { const k = i.id + "|" + i.session; booked[k] = (booked[k] || 0) + Number(i.qty || 0); }
+    const variants = (p) => Object.entries(p.prices || {}).sort((a, b) => a[0] - b[0]);
+    const unit = (p) => (p.meta || {}).unit || "";
+    const vtxt = (p, v) => unit(p) ? `${v} ${unit(p)}` : (v === "1" ? "" : v);
+    const toggle = (p) => `<label class="switch" title="Visible on the shop"><input type="checkbox" data-toggle ${p.active ? "checked" : ""}><span></span></label>`;
+    const gearRow = (p) => `
+      <tr class="${p.active ? "" : "dim"}" data-id="${esc(p.id)}">
+        <td class="num">${p.sort}</td>
+        <td><b>${esc((p.name || {}).en || p.id)}</b><div class="muted small">${esc(p.id)}</div></td>
+        <td>${esc(GEAR_CATS[p.category] || p.category || "—")}</td>
+        <td class="num">${variants(p).map(([v, x]) => `${esc(vtxt(p, v))} ${money(x)}`).join("<br>")}</td>
+        <td>${toggle(p)}</td><td class="actions"><button class="btn btn-ghost btn-sm" data-edit>Edit</button></td>
+      </tr>`;
+    const courseRow = (p) => { const m = p.meta || {}, seats = Number(m.seats || 0), now = Date.now();
+      return `
+      <tr class="${p.active ? "" : "dim"}" data-id="${esc(p.id)}">
+        <td class="num">${p.sort}</td>
+        <td><b>${esc((p.name || {}).en || p.id)}</b><div class="muted small">${esc(LEVELS[m.level] || m.level || "")} · ${esc(m.hours || "?")} h${Number(m.days) > 1 ? ` over ${m.days} days` : ""}</div></td>
+        <td class="small">${(m.sessions || []).map((s) => { const n = booked[p.id + "|" + s] || 0, past = new Date(String(s).replace(" ", "T") + ":00+04:00") < now;
+          return `<div class="${past ? "muted" : ""}">${esc(sessText(s))} — <b>${n}/${seats}</b> booked${n >= seats ? " · full" : ""}${past ? " · past" : ""}</div>`; }).join("") || '<span class="muted">No dates</span>'}</td>
+        <td class="num">${money((p.prices || {})["1"])}</td>
+        <td>${toggle(p)}</td><td class="actions"><button class="btn btn-ghost btn-sm" data-edit>Edit</button></td>
+      </tr>`; };
+    const table = (title, kind, head, rows, fn) => `
+      <div class="card" style="margin-bottom:18px">
+        <div class="toolbar" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">${title}</h2>
+          <button class="btn btn-primary btn-sm" data-new="${kind}">+ Add ${kind === "gear" ? "accessory" : "course"}</button></div>
+        <div class="table-wrap"><table class="tbl"><thead><tr><th class="num">Sort</th><th>Name</th>${head}<th>On shop</th><th></th></tr></thead>
+        <tbody>${rows.map(fn).join("") || `<tr><td colspan="6" class="empty">Nothing yet.</td></tr>`}</tbody></table></div>
+      </div>`;
+    el.innerHTML = table("Accessories", "gear", '<th>Category</th><th class="num">Prices</th>', gear, gearRow)
+      + table("Barista courses", "course", '<th>Dates & seats (Tbilisi time)</th><th class="num">Price</th>', courses, courseRow)
+      + '<p class="muted small">Coffee beans are edited under “Menu & beans”. Changes show on the shop on the next page load. Turn an item off to hide it without deleting it. Booked seats count every shop order that is not cancelled.</p>';
+    el.onclick = (e) => {
+      const nb = e.target.closest("[data-new]"); if (nb) return editShopItem(null, nb.dataset.new);
+      const eb = e.target.closest("[data-edit]"); if (eb) return editShopItem(data.find((p) => p.id === eb.closest("tr").dataset.id));
+    };
+    el.onchange = async (e) => {
+      if (!e.target.matches("[data-toggle]")) return;
+      const id = e.target.closest("tr").dataset.id;
+      const { error: er } = await sb.from("products").update({ active: e.target.checked }).eq("id", id);
+      if (er) { toast(errText(er)); e.target.checked = !e.target.checked; return; }
+      e.target.closest("tr").classList.toggle("dim", !e.target.checked);
+      toast(e.target.checked ? "Shown on the shop" : "Hidden from the shop");
+    };
+  }
+
+  function editShopItem(p, kind) {
+    const isNew = !p;
+    kind = p ? p.kind : kind;
+    p = p || (kind === "gear"
+      ? { kind, active: true, sort: 250, category: "brewers", prices: { 1: "" }, meta: { icon: "dripper" } }
+      : { kind, active: true, sort: 350, category: "beginner", prices: { 1: "" }, meta: { hours: 3, days: 1, level: "beginner", seats: 6, sessions: [] } });
+    const m = p.meta || {};
+    const priceLines = Object.entries(p.prices || {}).sort((a, b) => a[0] - b[0]).map(([v, x]) => `${v} = ${x}`).join("\n");
+    const body = `
+      <div class="form-grid cols-4">
+        <label class="full">Code (lowercase, used in links/orders)<input name="id" value="${esc(p.id || "")}" ${isNew ? "" : "readonly"} pattern="[a-z0-9-]{2,40}" required placeholder="${kind === "gear" ? "e.g. cold-brew-jar" : "e.g. course-latte-art"}"></label>
+        ${kind === "gear" ? `
+          <label>Category<select name="category">${Object.entries(GEAR_CATS).map(([k, l]) => `<option value="${k}" ${p.category === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+          <label>Picture<select name="icon">${GEAR_ICONS.map((k) => `<option ${m.icon === k ? "selected" : ""}>${k}</option>`).join("")}</select></label>
+          <label>Sizes are counted in<select name="unit">${Object.entries(UNITS).map(([k, l]) => `<option value="${k}" ${(m.unit || "") === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+          <label class="full">Prices ₾, one size per line: <i>size = price</i><textarea name="prices" rows="3" required placeholder="1 = 75">${esc(priceLines)}</textarea></label>`
+        : `
+          <label>Price ₾ per seat<input name="price" type="number" min="0" step="1" value="${esc((p.prices || {})["1"] ?? "")}" required></label>
+          <label>Level<select name="level">${Object.entries(LEVELS).map(([k, l]) => `<option value="${k}" ${m.level === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+          <label>Hours in total<input name="hours" type="number" min="0.5" step="0.5" value="${esc(m.hours ?? 3)}" required></label>
+          <label>Days<input name="days" type="number" min="1" step="1" value="${esc(m.days ?? 1)}" required></label>
+          <label>Seats per date<input name="seats" type="number" min="1" max="50" step="1" value="${esc(m.seats ?? 6)}" required></label>
+          <label class="full">Dates, one per line, Tbilisi time: <i>YYYY-MM-DD HH:MM</i><textarea name="sessions" rows="4" placeholder="2027-03-06 11:00">${esc((m.sessions || []).join("\n"))}</textarea></label>`}
+        <label>Sort order<input name="sort" type="number" value="${esc(p.sort)}"></label>
+        <label class="check" style="align-self:end"><input type="checkbox" name="active" ${p.active ? "checked" : ""}> Show on the shop</label>
+      </div>
+      ${langInputs("name", "Name", p.name, { req: true })}
+      ${langInputs("desc", "Description", p.description, { area: true })}`;
+
+    dialog({
+      title: isNew ? `New ${kind === "gear" ? "accessory" : "course"}` : `Edit: ${(p.name || {}).en || p.id}`,
+      body,
+      extra: isNew ? "" : '<button type="button" class="btn btn-danger btn-sm left" id="sp-del">Delete</button>',
+      onSubmit: async (fd) => {
+        const id = String(fd.get("id")).trim();
+        if (!/^[a-z0-9-]{2,40}$/.test(id)) throw new Error("Code: 2–40 lowercase letters, numbers or dashes.");
+        const names = readLang(fd, "name");
+        if (!names.en) throw new Error("English name is required.");
+        const row = { id, kind, name: names, description: readLang(fd, "desc"), sort: Number(fd.get("sort") || 0), active: fd.get("active") === "on", meta: Object.assign({}, m) };
+        if (kind === "gear") {
+          row.category = fd.get("category");
+          row.prices = {};
+          for (const line of String(fd.get("prices") || "").split(/\n+/).map((x) => x.trim()).filter(Boolean)) {
+            const mm = line.match(/^(\d{1,5})\s*=\s*(\d+(?:[.,]\d{1,2})?)$/);
+            if (!mm) throw new Error(`Prices: "${line}" should look like "1 = 75".`);
+            row.prices[mm[1]] = Number(mm[2].replace(",", "."));
+          }
+          if (!Object.keys(row.prices).length) throw new Error("Add at least one price.");
+          row.meta.icon = fd.get("icon");
+          if (fd.get("unit")) row.meta.unit = fd.get("unit"); else delete row.meta.unit;
+        } else {
+          const price = Number(fd.get("price"));
+          if (fd.get("price") === "" || !(price >= 0)) throw new Error("Price is required.");
+          row.prices = { 1: price };
+          row.category = fd.get("level");
+          const sessions = [];
+          for (const line of String(fd.get("sessions") || "").split(/\n+/).map((x) => x.trim()).filter(Boolean)) {
+            if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(line) || isNaN(new Date(line.replace(" ", "T") + ":00+04:00"))) throw new Error(`Dates: "${line}" should look like "2027-03-06 11:00".`);
+            sessions.push(line);
+          }
+          Object.assign(row.meta, { level: fd.get("level"), hours: Number(fd.get("hours")), days: Number(fd.get("days")), seats: Number(fd.get("seats")), sessions: sessions.sort() });
+        }
+        const { error } = isNew ? await sb.from("products").insert(row) : await sb.from("products").update(row).eq("id", p.id);
+        if (error) throw error;
+        toast("Saved");
+        route();
+      },
+      onOpen: (form, dlg) => {
+        const del = $("#sp-del", form);
+        if (del) del.addEventListener("click", async () => {
+          if (!confirm(`Delete "${(p.name || {}).en || p.id}" permanently? Tip: turning it off hides it instead. This cannot be undone.`)) return;
+          const { error } = await sb.from("products").delete().eq("id", p.id);
+          if (error) return toast(errText(error));
+          dlg.close(); toast("Deleted"); route();
+        });
+      }
+    });
+  }
+
+  /* ==========================================================
      SITE INFO (settings)
      ========================================================== */
   async function viewSite(el) {
@@ -703,7 +895,51 @@
           <td class="small">${a.role === "main" ? "Everything" : a.role === "staff" ? "Orders (status only)" : (a.permissions.map((p) => PERMS[p]).join(", ") || "Nothing yet")}</td>
           <td>${a.active ? "Yes" : "No"}</td>
           <td class="actions"><button class="btn btn-ghost btn-sm" data-edit>Edit</button></td>
-        </tr>`).join("")}</tbody></table></div>`;
+        </tr>`).join("")}</tbody></table></div>
+      <div class="card" style="margin-top:18px">
+        <div class="toolbar" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Sign in with Google: invited Gmail accounts</h3>
+          <button class="btn btn-primary btn-sm" id="inv-add">+ Invite Gmail account</button></div>
+        <p class="muted small" style="margin:0 0 12px">The person opens this admin page, presses “Sign in with Google” with that address and gets the access you chose. No password to hand over. Existing admins can also use Google if their admin email is a Gmail address.</p>
+        <div id="inv-list" class="muted small">Loading…</div>
+      </div>`;
+    const loadInv = async () => {
+      const { data: inv, error: e2 } = await sb.rpc("list_admin_invites");
+      $("#inv-list").innerHTML = e2 ? `<p class="form-error">${esc(errText(e2))}</p>` : !inv.length ? "No pending invites."
+        : `<table class="tbl"><thead><tr><th>Gmail</th><th>Role</th><th>Access</th><th></th></tr></thead><tbody>${inv.map((i) => `<tr>
+            <td>${esc(i.email)}</td><td>${ROLES[i.role].label}</td>
+            <td class="small">${i.role === "main" ? "Everything" : i.role === "staff" ? "Orders (status only)" : (i.permissions.map((p) => PERMS[p]).join(", ") || "Nothing yet")}</td>
+            <td class="actions"><button class="btn btn-ghost btn-sm" data-uninvite="${esc(i.email)}">Remove</button></td></tr>`).join("")}</tbody></table>`;
+    };
+    loadInv();
+    $("#inv-list").addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-uninvite]"); if (!b) return;
+      if (!confirm(`Remove the invite for ${b.dataset.uninvite}?`)) return;
+      const { error: e3 } = await sb.rpc("delete_admin_invite", { p_email: b.dataset.uninvite });
+      if (e3) return toast(errText(e3));
+      toast("Invite removed"); loadInv();
+    });
+    $("#inv-add").addEventListener("click", () => dialog({
+      title: "Invite a Gmail account",
+      submit: "Save invite",
+      body: `
+        <div class="form-grid">
+          <label>Full name<input name="full_name" maxlength="80"></label>
+          <label>Gmail address<input name="email" type="email" required autocomplete="off" placeholder="name@gmail.com"></label>
+          <label>Role${roleSelect("support")}</label>
+        </div>
+        <p class="role-help"></p>
+        <fieldset class="group perm-wrap"><legend>What can this supporting admin manage?</legend>${permBoxes(["orders"])}</fieldset>`,
+      onOpen: (form) => wireRole(form),
+      onSubmit: async (fd) => {
+        const email = String(fd.get("email") || "").trim().toLowerCase();
+        if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error("Please enter a valid email.");
+        if (data.some((a) => a.email.toLowerCase() === email)) throw new Error("This email is already an admin.");
+        const role = fd.get("role");
+        const { error: e4 } = await sb.rpc("invite_admin", { p_email: email, p_role: role, p_permissions: role === "support" ? fd.getAll("perm") : [], p_full_name: fd.get("full_name") || "" });
+        if (e4) throw e4;
+        toast("Invite saved"); loadInv();
+      }
+    }));
 
     $("#add-admin").addEventListener("click", () => dialog({
       title: "Add admin",
