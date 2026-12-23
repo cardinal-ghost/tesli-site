@@ -5,13 +5,14 @@
 {
 const I = window.TESLI_I18N, LANGS = I.langs.map(l => l[0]);
 const GR = ["whole","espresso","moka","filter","press","turkish"];
-const ERRS = ["invalid_name","invalid_phone","invalid_email","address_required","invalid_region","unknown_product","invalid_size","too_many_orders","invalid_payment"];
+const ERRS = ["invalid_name","invalid_phone","invalid_email","address_required","invalid_region","unknown_product","invalid_size","too_many_orders","invalid_payment","invalid_session"];
 
 const cfg = window.TESLI_CONFIG, PH = cfg.photos || {};
 const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {auth:{persistSession:false}});
 
-let P = [], RG = [], SET = {}, FREE = 80, DISC = .15;
-const S = {cart:[], orders:[], lang:"en", form:{}, sub:{step:0,coffee:null,grind:"whole",amt:250,freq:4}, f:{roast:[],proc:[],origin:[],q:"",sort:"pop"}, open:false, busy:false};
+// ALL = every product sold here; P = coffee beans, G = accessories ("gear"), K = barista courses
+let ALL = [], P = [], G = [], K = [], RG = [], SET = {}, FREE = 80, DISC = .15;
+const S = {cart:[], orders:[], lang:"en", form:{}, sub:{step:0,coffee:null,grind:"whole",amt:250,freq:4}, f:{roast:[],proc:[],origin:[],q:"",sort:"pop"}, gcat:"all", open:false, busy:false};
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const t = (k, v={}) => (I.text[S.lang][k] ?? I.text.en[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? {free:FREE,disc:Math.round(DISC*100)}[x] ?? "");
@@ -19,7 +20,7 @@ const C = () => I.content[S.lang] || I.content.en;
 const tx = o => (o && (o[S.lang] ?? o.en)) ?? "";
 const ic = (n, cls="") => `<span class="ms ${cls}" aria-hidden="true">${n}</span>`;
 const money = n => (Math.round(n*100)/100).toFixed(2).replace(/\.00$/, "") + " ₾";
-const byId = id => P.find(p => p.id === id);
+const byId = id => ALL.find(p => p.id === id);
 const nm = p => `${tx(p.name)} ${tx(p.region)}`.trim();
 const notes = p => (p.notes && (p.notes[S.lang] ?? p.notes.en)) || [];
 const sizes = p => Object.keys(p.prices || {}).map(Number).sort((a,b) => a-b);
@@ -37,6 +38,31 @@ const fmt = d => new Date(d).toLocaleDateString(I.locale[S.lang] || "en-GB", {da
 const photo = (k, alt) => PH[k] ? `<div class="ph"><img src="${esc(PH[k])}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer" data-speed="-.08" data-scale="1.18"></div>` : "";
 // the drawn line from the scroll-stroke effect (one long hand-drawn loop)
 const LINE = "M876.605 394.131C788.982 335.917 696.198 358.139 691.836 416.303C685.453 501.424 853.722 498.43 941.95 409.714C1016.1 335.156 1008.64 186.907 906.167 142.846C807.014 100.212 712.699 198.494 789.049 245.127C889.053 306.207 986.062 116.979 840.548 43.3233C743.932 -5.58141 678.027 57.1682 672.279 112.188C666.53 167.208 712.538 172.943 736.353 163.088C760.167 153.234 764.14 120.924 746.651 93.3868C717.461 47.4252 638.894 77.8642 601.018 116.979C568.164 150.908 557 201.079 576.467 246.924C593.342 286.664 630.24 310.55 671.68 302.614C756.114 286.446 729.747 206.546 681.86 186.442C630.54 164.898 492 209.318 495.026 287.644C496.837 334.494 518.402 366.466 582.455 367.287C680.013 368.538 771.538 299.456 898.634 292.434C1007.02 286.446 1192.67 309.384 1242.36 382.258C1266.99 418.39 1273.65 443.108 1247.75 474.477C1217.32 511.33 1149.4 511.259 1096.84 466.093C1044.29 420.928 1029.14 380.576 1033.97 324.172C1038.31 273.428 1069.55 228.986 1117.2 216.384C1152.2 207.128 1188.29 213.629 1194.45 245.127C1201.49 281.062 1132.22 280.104 1100.44 272.673C1065.32 264.464 1044.22 234.837 1032.77 201.413C1019.29 162.061 1029.71 131.126 1056.44 100.965C1086.19 67.4032 1143.96 54.5526 1175.78 86.1513C1207.02 117.17 1186.81 143.379 1156.22 166.691C1112.57 199.959 1052.57 186.238 999.784 155.164C957.312 130.164 899.171 63.7054 931.284 26.3214C952.068 2.12513 996.288 3.87363 1007.22 43.58C1018.15 83.2749 1003.56 122.644 975.969 163.376C948.377 204.107 907.272 255.122 913.558 321.045C919.727 385.734 990.968 497.068 1063.84 503.35C1111.46 507.456 1166.79 511.984 1175.68 464.527C1191.52 379.956 1101.26 334.985 1030.29 377.017C971.109 412.064 956.297 483.647 953.797 561.655C947.587 755.413 1197.56 941.828 936.039 1140.66C745.771 1285.32 321.926 950.737 134.536 1202.19C-6.68295 1391.68 -53.4837 1655.38 131.935 1760.5C478.381 1956.91 1124.19 1515 1201.28 1997.83C1273.66 2451.23 100.805 1864.7 303.794 2668.89";
+/* accessories & courses */
+const varLabel = (p, s) => p.meta?.unit ? t("u_" + p.meta.unit, {n:s}) : "";
+const sessDate = s => new Date(s.replace(" ", "T") + ":00+04:00");   // course times are Tbilisi time
+const fmtSess = s => sessDate(s).toLocaleString(I.locale[S.lang] || "en-GB", {weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", timeZone:"Asia/Tbilisi"});
+const openSess = p => (p.meta?.sessions || []).filter(s => sessDate(s) > Date.now());
+const num = n => Number(n).toLocaleString(I.locale[S.lang] || "en-GB");
+// line drawings in the Latte style: one stroke colour, no fill
+const GEAR = {
+  scale:`<rect x="16" y="60" width="88" height="32" rx="6"/><rect x="24" y="50" width="72" height="10" rx="3"/><rect x="42" y="69" width="36" height="13" rx="2"/><path d="M49 75h7M62 75h9"/>`,
+  filter:`<path d="M26 36h68L70 94H50z"/><path d="M26 36l6-8h56l6 8"/><path d="M44 36l12 58M76 36L64 94"/>`,
+  dripper:`<path d="M30 28h60L72 62H48z"/><path d="M22 28h76"/><path d="M90 36c12 0 12 16 0 16"/><path d="M42 62h36v6H42z"/><path d="M40 74h40v14a12 12 0 0 1-12 12H52a12 12 0 0 1-12-12z"/><path d="M80 78h4a6 6 0 0 1 0 12h-4"/>`,
+  moka:`<path d="M38 62l-6 38h56l-6-38z"/><path d="M42 62l4-30h28l4 30"/><path d="M36 62h48"/><path d="M48 32h24l-2-6H50z"/><path d="M78 40h8c6 0 6 18-2 24l-4 2"/><path d="M44 40l-10-4"/>`,
+  press:`<rect x="36" y="36" width="44" height="60" rx="4"/><path d="M58 16v34M48 16h20M36 50h44"/><path d="M80 46h8a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4h-8"/><path d="M32 100h52"/>`,
+  kettle:`<path d="M36 54h48l6 44H30z"/><path d="M42 54c0-14 36-14 36 0"/><path d="M54 40h12"/><path d="M36 70C22 64 18 42 8 34"/><path d="M84 62h8a8 8 0 0 1 0 16h-6"/>`,
+  jug:`<path d="M36 34h42l-4 62H42z"/><path d="M36 34l-12-6"/><path d="M78 42h8a6 6 0 0 1 6 6v22a6 6 0 0 1-6 6H76"/><path d="M40 52h36"/>`,
+  grinder:`<rect x="40" y="58" width="40" height="40" rx="4"/><path d="M36 58h48"/><path d="M46 58l4-16h20l4 16"/><path d="M60 42V28h24"/><circle cx="90" cy="28" r="6"/>`,
+  tamper:`<rect x="48" y="20" width="24" height="46" rx="12"/><path d="M55 66h10v14"/><path d="M34 80h52v12H34z"/>`,
+  course:`<path d="M26 48h60v18a28 28 0 0 1-28 28h-4a28 28 0 0 1-28-28z"/><path d="M86 54h6a9 9 0 0 1 0 18h-8"/><path d="M56 74c-10-7-10-15-4-16 2 0 4 1 4 4 0-3 2-4 4-4 6 1 6 9-4 16z"/><path d="M42 36c0-7 6-7 6-14M58 36c0-7 6-7 6-14M74 36c0-7 6-7 6-14"/>`
+};
+const gearSVG = k => `<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GEAR[k] || GEAR.dripper}</svg>`;
+const thumb = p => p.kind === "bean" ? bagSVG(p) : `<span class="gthumb">${gearSVG(p.kind === "course" ? "course" : p.meta?.icon)}</span>`;
+const galSrc = i => esc(cfg.gallery?.[i]?.src || PH.hero || "");
+// Latte-style building blocks: script kicker over an upper-case title
+const kick = (s, h, tag="h2") => `<p class="scr">${s}</p><${tag} class="caps">${h}</${tag}>`;
+const hero = (src, s, h, p) => `<section class="lt-hero" style="background-image:linear-gradient(rgb(28 20 15/.6),rgb(28 20 15/.74)),url('${src}')"><div class="wrap">${kick(s, h, "h1")}${p ? `<p class="lt-sub">${p}</p>` : ""}</div></section>`;
 const lineSVG = () => `<svg class="sline" viewBox="0 0 1278 2319" fill="none" overflow="visible" aria-hidden="true"><path d="${LINE}" pathLength="1" stroke-width="20" stroke-linecap="round"/></svg>`;
 const gallery = () => (cfg.gallery || []).length ? `<section class="sec"><div class="shead"><div><span class="eyebrow">${t("gal_eb")}</span><h2>${t("gal_t")}</h2></div></div>
   <div class="egal">${cfg.gallery.map((g, n) => `<figure tabindex="0" class="${n === 0 ? "on" : ""}"><img src="${esc(g.src)}" alt="${esc(t(g.cap))}" loading="lazy" referrerpolicy="no-referrer"><figcaption><span>0${n+1}</span>${t(g.cap)}</figcaption></figure>`).join("")}</div></section>` : "";
@@ -77,15 +103,16 @@ function card(p, full){
 
 /* ---------- views ---------- */
 const V = {};
-V.home = () => `<section class="hills-band"><canvas class="hills" data-hills aria-hidden="true"></canvas>
-  <div class="hb-txt"><p class="hb-kicker">${t("story_t")}</p><div class="vapor" data-vapor="${esc(JSON.stringify(t("vapor").split("|")))}"></div><p class="hb-sub">${t("hb_sub")}</p></div></section>
+V.home = () => `<section class="hills-band" style="background-image:linear-gradient(rgb(28 20 15/.7),rgb(28 20 15/.86)),url('${esc(PH.hero || "")}')"><canvas class="hills" data-hills aria-hidden="true"></canvas>
+  <div class="hb-txt"><p class="scr">${t("h_script")}</p><div class="vapor" data-vapor="${esc(JSON.stringify(t("vapor").split("|")))}"></div><p class="hb-sub">${t("hb_sub")}</p><a class="btn onphoto" href="#shop">${t("hb_btn")}</a></div></section>
   <div class="wrap scrollart" data-scrollline>${lineSVG()}
-  <section class="sec" style="padding-bottom:24px"><div class="hero">
-    <div class="txt"><span class="badge" style="margin-bottom:22px">${ic("eco")} ${t("badge_hero")}</span>
-      <h1>${t("hero_t")}</h1><p>${t("hero_p")}</p>
-      <div class="row" style="gap:14px"><a class="btn" href="#shop">${t("shop_coffee")}</a><a class="btn ghost" href="#subscribe">${t("start_sub")}</a></div></div>
-    ${photo("hero", t("hero_t"))}
-  </div></section>
+  <section class="sec lt-feat">
+    ${[["dripper","f1_t","f1_p","#roastery"],["course","f2_t","f2_p","#courses"],["moka","f3_t","f3_p","#gear"]].map(([i,a,b,h]) => `<a href="${h}"><span class="lt-ico">${gearSVG(i)}</span><h3 class="caps">${t(a)}</h3><p>${t(b)}</p></a>`).join("")}
+  </section>
+  <div class="center" style="margin:-8px 0 clamp(36px,5vw,64px)"><a class="btn ghost" href="#roastery">${t("f_more")}</a></div>
+  <section class="lt-split">${photo("hero", t("hero_t"))}
+    <div class="lt-card2"><span class="badge" style="margin-bottom:14px">${ic("eco")} ${t("badge_hero")}</span>${kick(t("sp1_s"), t("hero_t"))}<p>${t("hero_p")}</p>
+      <div class="row" style="gap:12px"><a class="btn" href="#shop">${t("shop_coffee")}</a><a class="btn ghost" href="#subscribe">${t("start_sub")}</a></div></div></section>
   <section class="box trust">
     <div>${ic("local_fire_department")}<div><b>${t("tr1")}</b><span>${t("tr1d")}</span></div></div>
     <div>${ic("schedule")}<div><b>${t("tr2")}</b><span>${t("tr2d")}</span></div></div>
@@ -100,6 +127,15 @@ V.home = () => `<section class="hills-band"><canvas class="hills" data-hills ari
     <div class="shead"><div><span class="eyebrow">${t("sub_eb")}</span><h2>${t("sub_t")}</h2></div><a class="btn" href="#subscribe">${t("build_sub")}</a></div>
     <div class="steps">${[["s1","s1d"],["s2","s2d"],["s3","s3d"]].map(([a,b],i) => `<div class="step"><span class="num">${i+1}</span><h3>${t(a)}</h3><p>${t(b)}</p></div>`).join("")}</div>
   </section>
+  <section class="lt-split flip">${photo("cafe", t("sp2_t"))}
+    <div class="lt-card2">${kick(t("sp2_s"), t("sp2_t"))}<p>${t("sp2_p")}</p>
+      <ul class="lt-list">${K.slice(0,4).map(c => `<li><span>${esc(tx(c.name))}</span><b>${money(unit(c, 1))}</b></li>`).join("")}</ul>
+      <a class="btn" href="#courses">${t("sp2_btn")}</a></div></section>
+  ${G.length ? `<section class="sec"><div class="shead lt-shead"><div>${kick(t("gear_s"), t("gear_t"))}</div><a class="link" href="#gear">${t("gear_all")} ${ic("arrow_forward")}</a></div>
+    <div class="lt-grid">${G.slice(0,4).map(gearCard).join("")}</div></section>` : ""}
+  </div>
+  <section class="lt-band" style="background-image:linear-gradient(rgb(28 20 15/.58),rgb(28 20 15/.7)),url('${galSrc(3)}')"><div class="wrap">${kick(t("band_s"), t("o1_t"))}<p>${t("o1_rule")}</p><a class="btn onphoto" href="#offers">${t("band_btn")}</a></div></section>
+  <div class="wrap">
   <section class="sec" style="padding-top:clamp(40px,6vw,72px)"><div class="story">
     <div><span class="eyebrow">${t("story_eb")}</span><h2>Tesli — Coffee &amp; seeds<br><span class="mute">თესლი — აქ შემწვარი</span></h2><p>${t("story_p")}</p>
       <a class="link" href="#roastery">${t("visit_cafe")} ${ic("arrow_forward")}</a></div>
@@ -223,33 +259,98 @@ V.subscribe = () => {
    </div></div></div>`;
 };
 
+/* ---------- accessories ---------- */
+function gearCard(p){
+  const s = sizes(p), one = s.length === 1;
+  return `<article class="lt-card"><span class="lt-ico">${gearSVG(p.meta?.icon)}</span><h3 class="caps">${esc(tx(p.name))}</h3>${one && varLabel(p, s[0]) ? `<span class="note">${varLabel(p, s[0])}</span>` : ""}<p>${esc(tx(p.description))}</p>
+  ${one ? "" : `<div class="tiles">${s.map((z,i) => `<label class="tile"><input type="radio" name="gv-${esc(p.id)}" value="${z}" ${i ? "" : "checked"}><span>${varLabel(p, z)}<span>${money(unit(p, z))}</span></span></label>`).join("")}</div>`}
+  <div class="foot"><span class="price">${one ? money(unit(p, s[0])) : fromPrice(p)}</span><button class="btn sm" data-gadd="${esc(p.id)}" aria-label="${t("add_cart")}: ${esc(tx(p.name))}">${t("add_cart")}</button></div></article>`;
+}
+V.gear = () => {
+  const cats = ["all", ...new Set(G.map(p => p.category).filter(Boolean))];
+  if (!cats.includes(S.gcat)) S.gcat = "all";
+  const list = G.filter(p => S.gcat === "all" || p.category === S.gcat);
+  return `${hero(galSrc(4), t("gear_s"), t("gear_h"), t("gear_p"))}
+  <div class="wrap sec"><div class="lt-chips" role="group" aria-label="${t("filters")}">${cats.map(c => `<button class="chip" data-gcat="${c}" aria-pressed="${S.gcat === c}">${t("cat_" + c)}</button>`).join("")}</div>
+  <div class="lt-grid">${list.map(gearCard).join("")}</div>
+  <p class="lt-note">${ic("local_shipping")} <span>${t("gear_free")} <a class="link" href="#shipping">${t("bar_link")}</a></span></p></div>`;
+};
+
+/* ---------- barista courses ---------- */
+function courseCard(p){
+  const m = p.meta || {}, ss = openSess(p), id = esc(p.id);
+  return `<article class="lt-course"><span class="lt-ico">${gearSVG("course")}</span>
+  <div><span class="badge">${t("lvl_" + (m.level || "beginner"))}</span><h3 class="caps">${esc(tx(p.name))}</h3><p>${esc(tx(p.description))}</p>
+   <ul class="lt-facts"><li>${ic("schedule")} ${t("c_hours", {h:num(m.hours)})} · ${m.days > 1 ? t("c_days", {d:m.days}) : t("c_days1")}</li><li>${ic("group")} ${t("c_seats", {n:m.seats || 6})}</li></ul></div>
+  <div class="lt-book"><span class="price">${money(unit(p, 1))}</span><small class="mute">${t("c_per")}</small>
+   ${ss.length ? `<label for="cs-${id}">${t("c_date")}</label><select id="cs-${id}">${ss.map(s => `<option value="${esc(s)}">${fmtSess(s)}</option>`).join("")}</select>
+   <label for="cp-${id}">${t("c_people")}</label><select id="cp-${id}">${Array.from({length:Math.min(m.seats || 6, 6)}, (_, i) => `<option>${i + 1}</option>`).join("")}</select>
+   <button class="btn block" data-cadd="${id}">${t("c_book")}</button>` : `<p class="mute">${t("c_none")}</p>`}</div></article>`;
+}
+V.courses = () => `${hero(esc(PH.cafe || ""), t("crs_s"), t("crs_h"), t("crs_p"))}
+  <div class="wrap sec"><div class="lt-courses">${K.map(courseCard).join("")}</div>
+  <section class="lt-split flip" style="margin-top:clamp(48px,7vw,96px)">${photo("roaster", t("c_inc_t"))}
+   <div class="lt-card2">${kick(t("c_inc_s"), t("c_inc_t"))}<ul class="lt-ticks">${["c_inc1","c_inc2","c_inc3","c_inc4"].map(k => `<li>${ic("check")} ${t(k)}</li>`).join("")}</ul>
+    <h3 class="caps" style="margin-top:24px">${t("c_how_t")}</h3><p>${t("c_how_p")}</p><p class="small mute">${ic("redeem")} ${t("c_gift")}</p></div></section></div>`;
+
+/* ---------- shipping ---------- */
+V.shipping = () => `${hero(esc(PH.roaster || ""), t("shp_s"), t("shp_h"), t("shp_p"))}
+  <div class="wrap sec" style="max-width:1100px">
+  <section class="lt-feat">${[["local_fire_department","shp1","shp1d"],["inventory_2","shp2","shp2d"],["local_shipping","shp3","shp3d"]].map(([i,a,b], n) => `<div><span class="lt-ico ms">${i}</span><h3 class="caps">0${n+1} · ${t(a)}</h3><p>${t(b)}</p></div>`).join("")}</section>
+  <section class="sec"><div class="center">${kick(t("shp_rates_s"), t("shp_rates"))}</div>
+   <div class="lt-tblw"><table class="lt-tbl"><thead><tr><th>${t("shp_region")}</th><th>${t("shp_fee")}</th><th>${t("shp_time")}</th></tr></thead>
+   <tbody>${RG.map(r => `<tr><td>${esc(tx(r.name))}</td><td>${money(r.fee)}</td><td>${days(r.days_min, r.days_max)}</td></tr>`).join("")}</tbody></table></div>
+   <div class="infobox ok" style="margin-top:20px">${ic("savings")}<div>${t("shp_free")}</div></div></section>
+  <section class="lt-cols">${[["storefront","shp_pick_t","shp_pick_p"],["assignment_return","shp_ret_t","shp_ret_p"],["school","shp_crs_t","shp_crs_p"]].map(([i,a,b]) => `<div class="box"><span class="ms lt-mi">${i}</span><h3 class="caps">${t(a)}</h3><p>${t(b)}</p></div>`).join("")}</section>
+  <p class="lt-note">${ic("help")} <span>${t("shp_q")} <a class="link" href="#faq">${t("shp_faq")}</a></span></p></div>`;
+
+/* ---------- opening offers ---------- */
+V.offers = () => {
+  const addr = tx(SET.address) || "Tbilisi";
+  return `${hero(galSrc(3), t("off_s"), t("off_h"), t("off_p"))}
+  <div class="wrap sec"><div class="lt-offers">${["menu_book","local_cafe","loyalty","schedule"].map((i, n) => `<article class="lt-offer"><span class="num">0${n+1}</span><span class="ms lt-mi">${i}</span><h3 class="caps">${t(`o${n+1}_t`)}</h3>
+   <dl><dt>${t("o_for")}</dt><dd>${t(`o${n+1}_for`)}</dd><dt>${t("o_rule")}</dt><dd>${t(`o${n+1}_rule`)}</dd></dl></article>`).join("")}</div>
+  <p class="lt-note">${ic("info")} <span>${t("off_note")}</span></p>
+  <section class="sec"><div class="center">${kick(t("news_s"), t("news_h"))}</div>
+   <div class="lt-posts">${[2,1,0].map((g, n) => `<article class="lt-post"><div class="ph"><img src="${galSrc(g)}" alt="" loading="lazy" referrerpolicy="no-referrer"></div><div><span class="eyebrow">${t(`post${n+1}_l`)}</span><p>${esc(t(`post${n+1}`, {addr}))}</p></div></article>`).join("")}</div>
+   ${SET.instagram ? `<div class="center" style="margin-top:28px"><a class="btn ghost" href="${esc(SET.instagram)}" rel="noopener" target="_blank">${t("follow")}</a></div>` : ""}</section></div>`;
+};
+
 /* ---------- cart ---------- */
 function lineInfo(l){
   const p = byId(l.id); if (!p || p.prices[String(l.size)] == null) return null;
-  return {p, each:unit(p, l.size, l.freq), meta:`${sizeLabel(l.size)} · ${grindLabel(l.grind)}${l.freq ? " · " + t("meta_sub", {w:l.freq}) : ""}`};
+  if (p.kind === "course" && !openSess(p).includes(l.session)) return null;
+  const meta = p.kind === "course" ? `${t("k_course")} · ${fmtSess(l.session)}`
+    : p.kind === "gear" ? varLabel(p, l.size)
+    : `${sizeLabel(l.size)} · ${grindLabel(l.grind)}${l.freq ? " · " + t("meta_sub", {w:l.freq}) : ""}`;
+  return {p, each:unit(p, l.size, l.freq), meta};
 }
+// shipping is charged on coffee and accessories only; a cart of courses alone has nothing to ship
 function totals(){
-  const sub = S.cart.reduce((a,l) => a + (lineInfo(l)?.each || 0) * l.qty, 0);
-  const pick = S.form.ship === "pickup", r = RG.find(x => x.id === S.form.region) || RG[0];
-  const ship = !S.cart.length || pick || sub >= FREE || !r ? 0 : Number(r.fee);
-  return {sub, ship, total:sub + ship, r, pick};
+  let sub = 0, phys = 0;
+  for (const l of S.cart) { const i = lineInfo(l); if (!i) continue; sub += i.each * l.qty; if (i.p.kind !== "course") phys += i.each * l.qty; }
+  const co = S.cart.length > 0 && S.cart.every(l => byId(l.id)?.kind === "course");
+  const pick = co || S.form.ship === "pickup", r = RG.find(x => x.id === S.form.region) || RG[0];
+  const ship = !S.cart.length || pick || phys >= FREE || !r ? 0 : Number(r.fee);
+  return {sub, phys, ship, total:sub + ship, r, pick, co};
 }
+const maxQty = l => byId(l.id)?.kind === "course" ? (byId(l.id).meta?.seats || 6) : 20;
 function addLine(l){
-  const k = x => [x.id, x.size, x.grind, x.freq || 0].join("|");
+  const k = x => [x.id, x.size, x.grind, x.freq || 0, x.session || ""].join("|");
   const ex = S.cart.find(x => k(x) === k(l));
-  if (ex) ex.qty = Math.min(20, ex.qty + l.qty); else S.cart.push(l);
+  if (ex) ex.qty = Math.min(maxQty(l), ex.qty + l.qty); else S.cart.push(l);
   save(); drawCart(); toast(t("added"));
   for (const c of [$("cart-count"), $("cart-count2")]) { c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump"); }
 }
 function drawCart(){
-  S.cart = S.cart.filter(l => !P.length || lineInfo(l));
+  S.cart = S.cart.filter(l => !ALL.length || lineInfo(l));
   const n = S.cart.reduce((a,l) => a + l.qty, 0);
   $("cart-count").textContent = $("cart-count2").textContent = n || "";
   $("cart-title").textContent = `${t("your_cart")}${n ? ` (${n})` : ""}`;
-  const T = totals(), left = FREE - T.sub, pct = Math.min(100, Math.round(T.sub/FREE*100));
-  $("cart-ship").innerHTML = S.cart.length ? `<div class="t"><span>${left > 0 ? t("add_free", {x:`<b>${money(left)}</b>`}) : `<b>${t("got_free")}</b>`}</span><span class="small">${pct}%</span></div><div class="bar"><i style="width:${pct}%"></i></div>` : "";
-  $("cart-ship").hidden = !S.cart.length;
-  $("cart-lines").innerHTML = S.cart.length ? S.cart.map((l,i) => { const {p,each,meta} = lineInfo(l); return `<div class="line"><div class="th">${bagSVG(p)}</div><div>
+  const T = totals(), left = FREE - T.phys, pct = Math.min(100, Math.round(T.phys/FREE*100));
+  $("cart-ship").innerHTML = S.cart.length && !T.co ? `<div class="t"><span>${left > 0 ? t("add_free", {x:`<b>${money(left)}</b>`}) : `<b>${t("got_free")}</b>`}</span><span class="small">${pct}%</span></div><div class="bar"><i style="width:${pct}%"></i></div>` : "";
+  $("cart-ship").hidden = !S.cart.length || T.co;
+  $("cart-lines").innerHTML = S.cart.length ? S.cart.map((l,i) => { const {p,each,meta} = lineInfo(l); return `<div class="line"><div class="th">${thumb(p)}</div><div>
     <div class="lt"><b>${esc(nm(p))}</b><span class="price" style="font-size:16px">${money(each*l.qty)}</span></div><div class="meta">${esc(meta)}</div>
     <div class="lr"><div class="stepper sm"><button data-cq="${i}" data-d="-1" aria-label="${t("fewer")}">−</button><span>${l.qty}</span><button data-cq="${i}" data-d="1" aria-label="${t("more")}">+</button></div><button class="rm" data-rm="${i}">${t("remove")}</button></div></div></div>`; }).join("")
     + `<div class="giftnote"><label class="check" style="font-size:14px"><input type="checkbox" id="gift-on" ${S.form.giftOn ? "checked" : ""}> ${t("gift_on")}</label><textarea id="f-gift" placeholder="${t("gift_ph")}" maxlength="180" ${S.form.giftOn ? "" : "hidden"}>${esc(S.form.gift || "")}</textarea></div>`
@@ -274,7 +375,7 @@ V.checkout = () => {
      <div><label for="f-phone">${t("phone")}</label><input id="f-phone" type="tel" autocomplete="tel" placeholder="+995 5__ __ __ __" maxlength="20" value="${v("phone")}" required><div class="hint">${t("phone_h")}</div></div>
      <div><label for="f-email">${t("email")}</label><input id="f-email" type="email" autocomplete="email" maxlength="120" value="${v("email")}" required><div class="hint">${t("email_h")}</div></div></div></section>
    <section class="box cos"><h2><i>2</i>${t("delivery")}</h2>
-     <div class="tiles2">
+     <div class="tiles2" id="ship-tiles">
        <label class="tile2"><input type="radio" name="ship" value="courier" ${f.ship === "courier" ? "checked" : ""}><span>${ic("local_shipping")}<span>${t("courier")}<small>${t("door")} · <span id="ship-c-r"></span></small></span></span></label>
        <label class="tile2"><input type="radio" name="ship" value="pickup" ${f.ship === "pickup" ? "checked" : ""}><span>${ic("storefront")}<span>${t("pickup")}<small>${t("pickup_ready")}</small></span></span></label></div>
      <div class="f2" id="addr" ${f.ship === "pickup" ? "hidden" : ""}>
@@ -298,12 +399,13 @@ V.checkout = () => {
 };
 function drawSummary(){
   if (!$("co-sum")) return; const T = totals(), f = S.form;
-  $("co-lines").innerHTML = S.cart.map(l => { const {p,each,meta} = lineInfo(l); return `<div class="line" style="grid-template-columns:56px 1fr;padding:14px 0"><div class="th">${bagSVG(p)}</div><div><div class="lt"><b style="font-size:18px">${esc(nm(p))}</b><span>${money(each*l.qty)}</span></div><div class="meta" style="margin:0">${esc(meta)} · ${t("qty")} ${l.qty}</div></div></div>`; }).join("")
+  $("co-lines").innerHTML = S.cart.map(l => { const {p,each,meta} = lineInfo(l); return `<div class="line" style="grid-template-columns:56px 1fr;padding:14px 0"><div class="th">${thumb(p)}</div><div><div class="lt"><b style="font-size:18px">${esc(nm(p))}</b><span>${money(each*l.qty)}</span></div><div class="meta" style="margin:0">${esc(meta)} · ${t("qty")} ${l.qty}</div></div></div>`; }).join("")
     + (f.giftOn && f.gift ? `<p class="badge" style="margin-top:12px">${ic("redeem")} ${t("gift_note")}: “${esc(f.gift)}”</p>` : "");
   $("co-sum").innerHTML = `<div><span>${t("subtotal")}</span><span>${money(T.sub)}</span></div><div><span>${t("shipping")}</span><span>${T.ship ? money(T.ship) : t("free")}</span></div><div class="tot"><span>${t("total")}</span><span>${money(T.total)}</span></div>`;
-  $("ship-c-r").textContent = T.sub >= FREE ? t("free") : T.r ? t("from_fee", {fee:money(T.r.fee)}) : "";
+  $("ship-c-r").textContent = T.phys >= FREE ? t("free") : T.r ? t("from_fee", {fee:money(T.r.fee)}) : "";
+  $("ship-tiles").hidden = T.co;
   const d0 = workDays(today(), 2);
-  $("eta").innerHTML = ic("schedule") + `<div>${T.pick ? t("pick_eta", {d:fmt(d0)}) : T.r ? `${t("eta", {city:esc(tx(T.r.name))})} <b style="color:var(--ink);font-weight:500">${fmt(workDays(d0, T.r.days_min))}${T.r.days_max > T.r.days_min ? "–" + fmt(workDays(d0, T.r.days_max)) : ""}</b>` : ""}</div>`;
+  $("eta").innerHTML = ic(T.co ? "school" : "schedule") + `<div>${T.co ? t("co_course_only") : T.pick ? t("pick_eta", {d:fmt(d0)}) : T.r ? `${t("eta", {city:esc(tx(T.r.name))})} <b style="color:var(--ink);font-weight:500">${fmt(workDays(d0, T.r.days_min))}${T.r.days_max > T.r.days_min ? "–" + fmt(workDays(d0, T.r.days_max)) : ""}</b>` : ""}</div>`;
   $("addr").hidden = T.pick;
   $("pay-cash-l").textContent = T.pick ? t("cash_pick") : t("cash");
   $("pay-cash-s").textContent = T.pick ? t("cash_pick_s") : t("cash_s");
@@ -312,16 +414,16 @@ function drawSummary(){
 }
 async function placeOrder(e){
   e.preventDefault(); if (S.busy) return;
-  const f = S.form, need = ["name","phone","email", ...(f.ship === "pickup" ? [] : ["addr"])];
+  const f = S.form, pick = totals().pick, need = ["name","phone","email", ...(pick ? [] : ["addr"])];
   const bad = [];
   for (const k of need) { const el = $("f-" + k), val = (f[k] || "").trim(); const ok = val && (k !== "email" || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val)) && (k !== "phone" || val.replace(/\D/g,"").length >= 7); el.classList.toggle("invalid", !ok); if (!ok) bad.push(el); }
   if (bad.length) { $("co-err").textContent = t("fill_fields"); bad[0].focus(); return; }
   S.busy = true; $("co-submit").disabled = true; $("co-submit").textContent = t("placing"); $("co-err").textContent = "";
   const note = [f.note, f.giftOn && f.gift ? "Gift note: " + f.gift : ""].filter(Boolean).join(" | ");
   const {data, error} = await sb.rpc("place_shop_order", {
-    p_name:f.name, p_phone:f.phone, p_email:f.email, p_method:f.ship === "pickup" ? "pickup" : "delivery", p_region:f.region,
-    p_address:f.ship === "pickup" ? null : [f.addr, f.apt].filter(Boolean).join(", "), p_note:note || null, p_payment:f.pay, p_lang:S.lang,
-    p_items:S.cart.map(l => ({id:l.id, size:String(l.size), grind:l.grind, qty:l.qty, freq:l.freq || null}))});
+    p_name:f.name, p_phone:f.phone, p_email:f.email, p_method:pick ? "pickup" : "delivery", p_region:f.region,
+    p_address:pick ? null : [f.addr, f.apt].filter(Boolean).join(", "), p_note:note || null, p_payment:f.pay, p_lang:S.lang,
+    p_items:S.cart.map(l => ({id:l.id, size:String(l.size), grind:l.grind || null, qty:l.qty, freq:l.freq || null, session:l.session || null}))});
   S.busy = false;
   if (error) {
     const code = ERRS.find(k => (error.message || "").includes(k));
@@ -336,6 +438,9 @@ async function placeOrder(e){
 /* ---------- order page & orders list ---------- */
 async function fetchOrder(token){ const {data, error} = await sb.rpc("get_shop_order", {p_token:token}); return error ? null : data; }
 const itemName = i => byId(i.id) ? nm(byId(i.id)) : i.name;
+const itemMeta = i => i.kind === "course" ? `${t("k_course")} · ${fmtSess(i.session)}`
+  : i.kind === "gear" ? (byId(i.id) ? varLabel(byId(i.id), i.size) : "")
+  : `${sizeLabel(i.size)} · ${grindLabel(i.grind)}${i.freq ? " · " + t("meta_sub", {w:i.freq}) : ""}`;
 const statusLabel = (s, pick) => pick && (s === "ready" || s === "done") ? t("st_" + s + "_pick") : t("st_" + s);
 function timeline(o){
   const d0 = new Date(o.created_at), pick = o.method === "pickup";
@@ -355,7 +460,7 @@ V.order = async token => {
   <p>${pick ? t("o_pick") : t("o_eta", {city:esc(tx(o.region)), d:fmt(eta)})} ${o.payment === "bank" ? t("o_bank") : ""} ${t("o_bookmark")}</p></div>
   <div class="two">
    <section class="box cos"><h2>${t("status")}: ${esc(statusLabel(o.status, pick))}</h2>${timeline(o)}${o.tracking_no ? `<div class="infobox ok">${ic("local_shipping")}<div>${t("tracking")} <b>${esc(o.tracking_no)}</b></div></div>` : `<p class="small mute">${t("tracking_soon")}</p>`}</section>
-   <section class="box cos"><h2>${t("summary")}</h2>${(o.items || []).map(i => `<div class="line" style="grid-template-columns:1fr auto;padding:12px 0"><div><b style="font-family:var(--serif);font-weight:400;font-size:18px">${i.qty} × ${esc(itemName(i))}</b><div class="meta" style="margin:0">${sizeLabel(i.size)} · ${esc(grindLabel(i.grind))}${i.freq ? " · " + t("meta_sub", {w:i.freq}) : ""}</div></div><span>${money(i.line_total)}</span></div>`).join("")}
+   <section class="box cos"><h2>${t("summary")}</h2>${(o.items || []).map(i => `<div class="line" style="grid-template-columns:1fr auto;padding:12px 0"><div><b style="font-family:var(--serif);font-weight:400;font-size:18px">${i.qty} × ${esc(itemName(i))}</b><div class="meta" style="margin:0">${esc(itemMeta(i))}</div></div><span>${money(i.line_total)}</span></div>`).join("")}
    <div class="sum" style="margin-top:14px"><div><span>${t("subtotal")}</span><span>${money(o.subtotal)}</span></div><div><span>${t("shipping")}</span><span>${Number(o.ship_fee) ? money(o.ship_fee) : t("free")}</span></div><div class="tot"><span>${t("total")}</span><span>${money(o.total)}</span></div></div>
    <p class="small mute" style="margin-top:12px">${t("payment")}: ${payLabel(o)}</p></section>
   </div>
@@ -436,12 +541,17 @@ document.addEventListener("click", e => {
   if (lg) { S.lang = lg.dataset.lang; save(); applyLang(); route(true); drawCart(); return; }
   const q = e.target.closest("[data-quick]");
   if (q) { const p = byId(q.dataset.quick); addLine({id:p.id, size:sizes(p)[0], grind:"whole", freq:null, qty:1}); return; }
+  const gc = e.target.closest("[data-gcat]"); if (gc) { S.gcat = gc.dataset.gcat; route(true); return; }
+  const ga = e.target.closest("[data-gadd]");
+  if (ga) { const p = byId(ga.dataset.gadd), v = document.querySelector(`input[name="gv-${CSS.escape(p.id)}"]:checked`); addLine({id:p.id, size:v ? +v.value : sizes(p)[0], grind:null, freq:null, qty:1}); return; }
+  const ca = e.target.closest("[data-cadd]");
+  if (ca) { const id = ca.dataset.cadd, s = $("cs-" + id)?.value; if (!s) return; addLine({id, size:1, grind:null, freq:null, session:s, qty:+$("cp-" + id).value}); return; }
   const sc = e.target.closest("[data-scroll]"); if (sc) { $("car").scrollBy({left:sc.dataset.scroll*300, behavior:"smooth"}); return; }
   const fr = e.target.closest("[data-fr]"); if (fr) { const v = fr.dataset.fr, a = S.f.roast; a.includes(v) ? a.splice(a.indexOf(v), 1) : a.push(v); fr.setAttribute("aria-pressed", a.includes(v)); shopList(); return; }
   if (e.target.closest("#f-reset,#f-reset2")) { S.f = {roast:[], proc:[], origin:[], q:"", sort:"pop"}; route(true); return; }
   const dq = e.target.closest("[data-q]"); if (dq) { pd.qty = Math.max(1, Math.min(20, pd.qty + Number(dq.dataset.q))); pdPrice(); return; }
   if (e.target.closest("#pd-add")) { addLine({id:pd.id, size:pd.size, grind:pd.grind, freq:pd.freq, qty:pd.qty}); return; }
-  const cq = e.target.closest("[data-cq]"); if (cq) { const i = +cq.dataset.cq, l = S.cart[i]; l.qty = Math.min(20, l.qty + Number(cq.dataset.d)); if (l.qty < 1) S.cart.splice(i, 1); save(); drawCart(); return; }
+  const cq = e.target.closest("[data-cq]"); if (cq) { const i = +cq.dataset.cq, l = S.cart[i]; l.qty = Math.min(maxQty(l), l.qty + Number(cq.dataset.d)); if (l.qty < 1) S.cart.splice(i, 1); save(); drawCart(); return; }
   const rm = e.target.closest("[data-rm]"); if (rm) { S.cart.splice(+rm.dataset.rm, 1); save(); drawCart(); return; }
   if (e.target.closest("#cart-btn,#tab-cart")) { openCart(true); return; }
   if (e.target.closest("#cart-close,#scrim,[data-close]")) { openCart(false); return; }
@@ -449,7 +559,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("#sub-back")) { S.sub.step--; route(true); return; }
   if (e.target.id === "sub-add") { const s = S.sub, {size, qty} = subLine(); addLine({id:s.coffee, size, grind:s.grind, freq:s.freq, qty}); S.sub.step = 0; openCart(true); route(true); return; }
   const ro = e.target.closest("[data-reorder]");
-  if (ro) { fetchOrder(ro.dataset.reorder).then(o => { for (const i of o?.items || []) if (byId(i.id)) addLine({id:i.id, size:i.size, grind:i.grind, freq:i.freq || null, qty:i.qty}); openCart(true); }); }
+  if (ro) { fetchOrder(ro.dataset.reorder).then(o => { for (const i of o?.items || []) if (byId(i.id) && i.kind !== "course") addLine({id:i.id, size:i.size, grind:i.grind || null, freq:i.freq || null, qty:i.qty}); openCart(true); }); }
 });
 document.addEventListener("change", e => {
   const el = e.target, n = el.name;
@@ -500,14 +610,14 @@ async function start(){
   applyLang();
   $("view").innerHTML = `<div class="loading">${t("loading")}</div>`;
   const [p, r, s] = await Promise.all([
-    sb.from("products").select("id,kind,prices,roast,process,tone,label_no,name,description,region,notes,sort").eq("kind","bean").eq("active",true).order("sort"),
+    sb.from("products").select("id,kind,category,prices,roast,process,tone,label_no,name,description,region,notes,meta,sort").in("kind",["bean","gear","course"]).eq("active",true).order("sort"),
     sb.from("shipping_regions").select("id,name,fee,days_min,days_max,sort").eq("active",true).order("sort"),
     sb.from("settings").select("key,value")]);
   if (p.error || r.error) {
     $("view").innerHTML = `<div class="wrap"><div class="pagehead"><h1>${t("break_t")}</h1><p>${t("break_p")}</p></div></div>`;
     console.error(p.error || r.error); return;
   }
-  P = p.data; RG = r.data; SET = Object.fromEntries((s.data || []).map(x => [x.key, x.value]));
+  ALL = p.data; P = ALL.filter(x => x.kind === "bean"); G = ALL.filter(x => x.kind === "gear"); K = ALL.filter(x => x.kind === "course"); RG = r.data; SET = Object.fromEntries((s.data || []).map(x => [x.key, x.value]));
   FREE = Number(SET.shop_free_shipping ?? 80); DISC = Number(SET.shop_sub_discount ?? .15);
   if (SET.whatsapp) $("ft-wa").href = "https://wa.me/" + String(SET.whatsapp).replace(/\D/g, ""); else $("ft-wa").remove();
   if (SET.instagram) $("ft-ig").href = SET.instagram; else $("ft-ig").remove();
