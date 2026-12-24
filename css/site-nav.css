@@ -1,0 +1,154 @@
+/* ==========================================================
+   One header, bottom bar and "More" sheet for the whole site.
+   Loaded by the café page (index.html) and by the shop.
+   Colours come from the page's own tokens (--band, --band-gold …).
+   ========================================================== */
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--header-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--band-ink);
+  border-bottom: 1px solid var(--band-gold);
+  box-shadow: 0 3px 0 -2px var(--band-gold); /* double gold rule under the panelling */
+}
+.header-inner { display: flex; align-items: center; gap: 22px; height: 72px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand-seed { width: 22px; height: 22px; }
+.brand-seed ellipse { fill: var(--band-gold); }
+.brand-seed path { stroke: var(--band); stroke-width: 2; stroke-linecap: round; }
+.brand-word { font: 500 30px/1 "Bodoni Moda", Didot, Georgia, serif; letter-spacing: .04em; color: var(--band-ink); }
+.brand-ka { font: 400 13px/1 "Noto Serif Georgian", serif; color: var(--band-gold); padding-left: 10px; border-left: 1px solid #c9a45c66; }
+
+.main-nav { display: flex; gap: 28px; margin-left: auto; }
+.main-nav a {
+  text-decoration: none; font-size: 17px; color: #efe4ccc4;
+  padding: 4px 0; border-bottom: 1px solid transparent;
+  transition: color .2s ease, border-color .2s ease;
+}
+.main-nav a:hover { color: var(--band-ink); border-bottom-color: var(--band-gold); }
+.site-header .lang select, .site-header .icon-btn { border-color: #c9a45c66; color: var(--band-ink); }
+.site-header .lang select option { color: var(--ink); }
+.site-header .icon-btn:hover { background: #ffffff14; }
+.site-header .cart-btn { background: var(--band-gold); border-color: var(--band-gold); color: #14110b; }
+.site-header .cart-count { background: var(--band); color: var(--band-ink); }
+
+.header-tools { display: flex; align-items: center; gap: 10px; }
+.lang select {
+  appearance: none; -webkit-appearance: none;
+  background: transparent; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 6px 26px 6px 12px; font: 600 14px/1.2 var(--sans); cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+  background-size: 5px 5px; background-repeat: no-repeat;
+}
+.lang select option { background: var(--surface); color: var(--ink); }
+
+.icon-btn {
+  width: 38px; height: 38px; display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 50%; background: transparent; cursor: pointer;
+  transition: background-color .2s ease;
+}
+.icon-btn:hover { background: var(--surface); }
+.icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.i-moon { fill: currentColor !important; stroke: none !important; }
+.i-sun { display: none; }
+.is-dark .i-moon { display: none; }
+.is-dark .i-sun { display: block; }
+
+.cart-btn {
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid var(--ink); border-radius: var(--radius); padding: 7px 12px 7px 10px; cursor: pointer;
+  background: var(--ink); color: var(--bg); font: 600 15px/1 var(--sans);
+}
+.cart-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.cart-count {
+  min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center;
+  background: var(--accent); color: var(--accent-ink); font: 600 12px/1 var(--sans); font-variant-numeric: lining-nums;
+}
+.cart-count.bump { animation: bump .4s ease; }
+@keyframes bump { 50% { transform: scale(1.3); } }
+
+@media (max-width: 920px) {
+  .main-nav { display: none; }
+  .header-tools { margin-left: auto; }
+  .brand-ka { display: none; }
+}
+@media (max-width: 420px) {
+  .cart-btn [data-i18n="cart"] { display: none; }
+  .header-inner { gap: 10px; }
+}
+
+/* brand: Tesli Coffee Roasters */
+.brand-sub { font: 700 10px/1.2 "Raleway", "Noto Sans", system-ui, sans-serif; text-transform: uppercase; letter-spacing: .18em; color: var(--band-gold); white-space: nowrap; }
+.site-footer .brand-sub { color: inherit; opacity: .75; }
+@media (max-width: 600px) { .site-header .brand-sub { display: none; } }
+
+.main-nav a.on { color: var(--band-ink); border-bottom-color: var(--band-gold); }
+.site-header a.icon-btn { text-decoration: none; }
+.site-header .icon-btn { overflow: hidden; padding: 0; flex: none; }
+.site-header .icon-btn img.avatar { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+/* second row: the parts of the shop */
+.sub-nav { background: var(--surface); border-bottom: 1px solid var(--line); position: relative; z-index: 2; }
+.sub-nav div { display: flex; gap: 6px 28px; justify-content: center; overflow-x: auto; scrollbar-width: none; }
+.sub-nav div::-webkit-scrollbar { display: none; }
+.sub-nav a { flex: none; padding: 11px 0 9px; font: 400 17px/1.3 var(--sans); color: var(--ink-soft); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; }
+.sub-nav a:hover { color: var(--ink); }
+.sub-nav a.on { color: var(--ink); border-bottom-color: var(--gilt); }
+@media (max-width: 920px) { .sub-nav { display: none; } }
+
+/* phones and tablets: bottom bar */
+.tab-bar { display: none; }
+@media (max-width: 920px) {
+  body.has-tabs { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
+  .tab-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: var(--band); color: var(--band-ink); border-top: 1px solid var(--band-gold);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .tab-bar a, .tab-bar button {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 60px; padding: 6px 2px; border: 0; background: none; cursor: pointer; text-decoration: none;
+    font: 500 14px/1.15 var(--sans); color: #efe4ccb8; min-width: 0;
+  }
+  .tab-bar span:not(.tab-count) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :lang(ka) .tab-bar a, :lang(ka) .tab-bar button { font-size: 11.5px; }
+  .tab-bar svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .tab-bar .on { color: var(--band-gold); }
+  .tab-count { position: absolute; top: 5px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--band-gold); color: #14110b; font: 600 11px/17px var(--sans); text-align: center; }
+  .tab-count:empty { display: none; }
+  .toast { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+}
+/* the smallest phones: keep everything inside the header */
+@media (max-width: 420px) {
+  .site-header .header-inner { padding-inline: 14px; }
+  .site-header .brand-word { font-size: 26px; }
+  .header-tools { gap: 7px; }
+  .site-header .lang select { padding: 6px 20px 6px 9px; background-position: calc(100% - 11px) 50%, calc(100% - 6px) 50%; }
+  .site-header .icon-btn { width: 36px; height: 36px; }
+}
+@media (max-width: 350px) { .site-header .brand-seed { display: none; } }
+
+/* "More": everything that does not fit in the bottom bar */
+.more-sheet {
+  width: min(560px, 100%); max-width: 100%; margin: auto auto 0; padding: 20px 22px calc(24px + env(safe-area-inset-bottom, 0px));
+  max-height: 88vh; overflow-y: auto; border: 0; border-top: 1px solid var(--gilt); background: var(--bg); color: var(--ink);
+}
+.more-sheet::backdrop { background: #0b0806a6; }
+.more-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.more-head h2 { font: 500 30px/1.1 var(--serif); margin: 0; }
+.more-head button { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.more-head svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.more-sheet ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+.more-sheet a { display: flex; align-items: center; min-height: 50px; border-bottom: 1px solid var(--line); font: 400 19px/1.2 var(--sans); text-decoration: none; color: inherit; }
+:lang(ka) .more-sheet a { font-size: 15.5px; }
+.more-sheet a:hover { color: var(--gilt); }
+
+/* long menu words (Georgian) stay on one line: the small words beside the logo give way first */
+.main-nav a { white-space: nowrap; }
+@media (max-width: 1320px) { html:lang(ka) .site-header :is(.brand-sub, .brand-ka) { display: none; } }
+@media (max-width: 1100px) { .site-header :is(.brand-sub, .brand-ka) { display: none; } .main-nav { gap: 20px; } }
