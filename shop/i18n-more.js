@@ -5,6 +5,8 @@ const T = window.TESLI_I18N.text;
 const add = (l, o) => Object.assign(T[l], o);
 
 add("en", {
+  photo_note:"Photo for illustration. The item you receive may look different.",
+  nav_menu:"Menu", nav_visit:"Visit", nav_story:"Story", nav_more:"More", nav_courses_short:"Courses", theme_a:"Switch day or night colours", cart_in_cafe:"Drinks to collect at the café: {n}. Open →", title_home:"Tesli shop — coffee, brewing gear and barista courses",
   nav_gear:"Accessories", nav_courses:"Barista courses", nav_offers:"Offers", nav_shipping:"Shipping", t_gear:"Gear", t_courses:"Courses",
   bar_ship:"Free delivery across Georgia from {free} ₾", bar_link:"Shipping info",
   h_script:"Roasted this morning", hb_btn:"Shop the coffee",
@@ -62,6 +64,8 @@ add("en", {
 });
 
 add("ru", {
+  photo_note:"Фото для иллюстрации. Товар может выглядеть иначе.",
+  nav_menu:"Меню", nav_visit:"Адрес", nav_story:"История", nav_more:"Ещё", nav_courses_short:"Курсы", theme_a:"Дневные или ночные цвета", cart_in_cafe:"Напитки в кафе: {n}. Открыть →", title_home:"Магазин Tesli — кофе, аксессуары и курсы бариста",
   nav_gear:"Аксессуары", nav_courses:"Курсы бариста", nav_offers:"Акции", nav_shipping:"Доставка", t_gear:"Аксессуары", t_courses:"Курсы",
   bar_ship:"Бесплатная доставка по Грузии от {free} ₾", bar_link:"О доставке",
   h_script:"Обжарено сегодня утром", hb_btn:"Выбрать кофе",
@@ -119,9 +123,11 @@ add("ru", {
 });
 
 add("ka", {
+  photo_note:"ფოტო საილუსტრაციოა. პროდუქტი შეიძლება განსხვავდებოდეს.",
+  nav_menu:"მენიუ", nav_visit:"მისამართი", nav_story:"ისტორია", nav_more:"მეტი", nav_courses_short:"კურსები", theme_a:"დღის ან ღამის ფერები", cart_in_cafe:"სასმელები კაფეში: {n}. გახსნა →", title_home:"Tesli — ყავა, აქსესუარები და ბარისტას კურსები",
   nav_gear:"აქსესუარები", nav_courses:"ბარისტას კურსები", nav_offers:"აქციები", nav_shipping:"მიწოდება", t_gear:"აქსესუარი", t_courses:"კურსები",
   bar_ship:"უფასო მიწოდება საქართველოში {free} ₾-დან", bar_link:"მიწოდების შესახებ",
-  h_script:"დღეს დილით შემწვარი", hb_btn:"ყავის არჩევა",
+  h_script:"დღეს დილით მოხალული", hb_btn:"ყავის არჩევა",
   f1_t:"მოხალვის ხელოვნება", f1_p:"მცირე პარტიები ჩვენს დოლიან როსტერზე, კაფის თვალწინ. ყოველ შეფუთვაზე მოხალვის თარიღია.",
   f2_t:"ბარისტას კურსები", f2_p:"ესპრესო, რძე და პუროვერი ჩვენს ბართან, მცირე ჯგუფებში, მათთან, ვინც თქვენს ყავას ხალავს.",
   f3_t:"მოსამზადებელი აღჭურვილობა", f3_p:"სასწორები, ფილტრები, მოკები და რძის ქილები, რომლებსაც თავად ვიყენებთ. გამოგიგზავნით ყავასთან ერთად.",
@@ -176,6 +182,8 @@ add("ka", {
 });
 
 add("az", {
+  photo_note:"Şəkil nümunə üçündür. Məhsul fərqli görünə bilər.",
+  nav_menu:"Menyu", nav_visit:"Ünvan", nav_story:"Hekayə", nav_more:"Daha çox", nav_courses_short:"Kurslar", theme_a:"Gündüz və ya gecə rəngləri", cart_in_cafe:"Kafedə içkilər: {n}. Aç →", title_home:"Tesli mağazası — kofe, aksesuarlar və barista kursları",
   nav_gear:"Aksesuarlar", nav_courses:"Barista kursları", nav_offers:"Aksiyalar", nav_shipping:"Çatdırılma", t_gear:"Aksesuar", t_courses:"Kurslar",
   bar_ship:"Gürcüstan üzrə {free} ₾-dən pulsuz çatdırılma", bar_link:"Çatdırılma haqqında",
   h_script:"Bu səhər qovruldu", hb_btn:"Qəhvə seçin",

@@ -4,7 +4,7 @@ Fresh roasted specialty coffee from Tesli (Tbilisi), shipped across Georgia.
 
 - **Site:** plain HTML, CSS and JavaScript (`index.html`, `styles.css`, `app.js`). No build step.
 - **Database:** Supabase project `tesli` (shared with the café site). Config in `config.js`.
-- **Hosting:** Netlify, publishes this folder as-is (`netlify.toml`).
+- **Hosting:** GitHub Pages, together with the café page. Header and colours are shared with it (`../css/site-nav.css`).
 
 ## How it works
 
@@ -23,6 +23,8 @@ Order status flow: `new` → `preparing` (roasting and packing) → `ready` (shi
 ## Everyday tasks (Supabase dashboard → Table editor)
 
 - **Add or change a coffee:** add a row in `products` with `kind = bean`, `prices` like `{"250": 42, "1000": 145}`, and names in `name`, `region`, `notes` (`{"en": ..., "ka": ...}`). Set `active = false` to hide it.
+- **Give a product its own page:** after adding, renaming or repricing one, run `node scripts/build-pages.mjs` in the main folder and upload `shop/p/`, `shop/pages.js` and `sitemap.xml`. Until then a new product opens as `/shop/#p-<id>`.
+- **Use a real photo:** save an upright photo (960 x 1200) over the file with the product's id in `img/products/`, and take the id out of `stockPhotos` in `config.js`. The photos there now are free stock photos from Unsplash (`img/products/CREDITS.md`).
 - **Change shipping prices:** edit `shipping_regions.fee`, `days_min`, `days_max`.
 - **Ship an order:** in `orders`, set `status = ready` and fill in `tracking_no`. The customer sees it on their order page.
 
