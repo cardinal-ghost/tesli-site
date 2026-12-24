@@ -11,6 +11,10 @@ that sends the order to WhatsApp.
 | `js/i18n.js` | All interface texts in EN / AZ / RU / KA |
 | `css/style.css` | Colours (top of file: day `:root`, night `[data-theme="dark"]`), fonts, layout |
 | `index.html` | Page structure |
+| `css/site-nav.css` | The header, phone bar and "More" sheet, shared by the café page and the shop |
+| `shop/` | The online shop: coffee, accessories, courses, subscriptions, offers (see `shop/README.md`) |
+| `scripts/build-pages.mjs` | Makes a page for each product and `sitemap.xml`. Run `node scripts/build-pages.mjs` after adding, renaming or repricing a product, then upload the changed files |
+| `js/visits.js` | Visitor counting without cookies. Results: admin panel → Visitors |
 | `serve.ps1` | Local preview server |
 
 ## Supabase + admin panel
