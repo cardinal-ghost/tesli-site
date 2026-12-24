@@ -46,10 +46,12 @@
     admins: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
     activity: '<path d="M3 12h4l3 7 4-14 3 7h4"/>',
     shop: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+    visitors: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     account: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
   };
   const VIEWS = [
     { id: "dashboard", label: "Dashboard", ok: () => can("reports"), render: viewDashboard },
+    { id: "visitors", label: "Visitors", ok: () => can("reports"), render: viewVisitors },
     { id: "orders", label: "Orders", ok: () => can("orders"), render: viewOrders },
     { id: "clients", label: "Clients", ok: () => can("clients"), render: viewClients },
     { id: "customers", label: "Registered", ok: () => can("clients"), render: viewCustomers },
@@ -322,6 +324,75 @@
       load(Number(b.dataset.d)).catch((ex) => { $("#dash").innerHTML = `<p class="form-error">${esc(errText(ex))}</p>`; });
     });
     await load(6);
+  }
+
+  /* ==========================================================
+     VISITORS — which posts and sites bring people (table site_visits, daily totals only)
+     ========================================================== */
+  const SITE = new URL("../", location.href).href.split("#")[0];
+  const SOURCES = { direct: "Typed the address or unknown", instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", google: "Google search", whatsapp: "WhatsApp", telegram: "Telegram" };
+  async function viewVisitors(el) {
+    el.innerHTML = `
+      <div class="toolbar"><div class="seg" id="v-range">
+        <button type="button" data-d="6">7 days</button>
+        <button type="button" data-d="29" class="on">30 days</button>
+        <button type="button" data-d="89">90 days</button>
+      </div></div>
+      <div id="v-out"><p class="muted">Loading…</p></div>
+      <div class="card" style="margin-top:16px">
+        <h3>Make a link for a post</h3>
+        <p class="muted">Use a different name for each post. Visits and orders from that link are then counted under its name.</p>
+        <form id="v-link" class="form grid-2" style="gap:12px">
+          <label>Where you post it<select name="source"><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="tiktok">TikTok</option><option value="whatsapp">WhatsApp</option><option value="telegram">Telegram</option><option value="flyer">Printed flyer or QR code</option></select></label>
+          <label>Name of the post<input name="campaign" maxlength="40" placeholder="opening-week" required></label>
+          <label>Page to open<select name="page"><option value="">Café page</option><option value="shop/">Shop</option><option value="shop/#courses">Barista courses</option><option value="shop/#offers">Offers</option></select></label>
+          <label>Your link<input name="out" readonly></label>
+        </form>
+        <button class="btn btn-primary btn-sm" type="button" id="v-copy" style="margin-top:12px" disabled>Copy link</button>
+      </div>`;
+    const load = async (days) => {
+      const to = new Date(), from = new Date(); from.setDate(to.getDate() - days);
+      const { data: r, error } = await sb.rpc("visit_report", { p_from: dayIso(from), p_to: dayIso(to) });
+      if (error) throw error;
+      const map = Object.fromEntries((r.by_day || []).map((d) => [d.day, Number(d.visits)])), list = [];
+      for (let d = new Date(from); d <= to; d.setDate(d.getDate() + 1)) list.push({ day: dayIso(d), n: map[dayIso(d)] || 0 });
+      const max = Math.max(1, ...list.map((d) => d.n));
+      const page = (p) => p === "cafe" ? "Café page" : p === "shop/home" ? "Shop, first page" : p.replace(/^shop\/p\//, "Product: ").replace(/^shop\//, "Shop: ");
+      $("#v-out").innerHTML = `
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-label">Visits</div><div class="kpi-value">${r.visits}</div></div>
+          <div class="kpi"><div class="kpi-label">Pages opened</div><div class="kpi-value">${r.views}</div></div>
+          <div class="kpi"><div class="kpi-label">Orders sent</div><div class="kpi-value">${r.orders}</div></div>
+        </div>
+        <div class="card" style="margin-top:16px"><h3>Visits by day</h3>
+          <div class="chart">${list.map((d) => `<div class="bar"><span class="tip">${esc(d.day)} · ${d.n} visits</span><i style="height:${(d.n / max) * 100}%"></i></div>`).join("")}</div>
+          <div class="chart-axis"><span>${esc(list[0].day)}</span><span>${esc(list[list.length - 1].day)}</span></div></div>
+        <div class="grid-2" style="margin-top:16px">
+          <div class="card" style="overflow-x:auto"><h3>Where people come from</h3>${r.by_source.length ? `<table class="tbl"><thead><tr><th>From</th><th>Post</th><th class="num">Visits</th><th class="num">Orders</th></tr></thead><tbody>
+            ${r.by_source.map((x) => `<tr><td>${esc(SOURCES[x.source] || x.source)}</td><td>${esc(x.campaign || "—")}</td><td class="num">${x.visits}</td><td class="num">${x.orders}</td></tr>`).join("")}</tbody></table>` : '<p class="empty">No visits in this period yet.</p>'}</div>
+          <div class="card" style="overflow-x:auto"><h3>Most opened pages</h3>${r.by_page.length ? `<table class="tbl"><thead><tr><th>Page</th><th class="num">Opened</th></tr></thead><tbody>
+            ${r.by_page.map((x) => `<tr><td>${esc(page(x.path))}</td><td class="num">${x.views}</td></tr>`).join("")}</tbody></table>` : '<p class="empty">Nothing yet.</p>'}</div>
+        </div>
+        <p class="muted small">Counted without cookies or personal data. A visit is one browser tab. Browsers signed in to this admin panel are not counted.</p>`;
+    };
+    const fail = (ex) => { $("#v-out").innerHTML = `<p class="form-error">${esc(errText(ex))}</p>`; };
+    $("#v-range").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      $$("#v-range button").forEach((x) => x.classList.toggle("on", x === b));
+      load(Number(b.dataset.d)).catch(fail);
+    });
+    const form = $("#v-link"), copy = $("#v-copy");
+    form.addEventListener("submit", (e) => e.preventDefault());
+    form.addEventListener("input", () => {
+      const slug = form.campaign.value.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
+      const [path, hash] = form.page.value.split("#");
+      form.out.value = slug ? `${SITE}${path}?utm_source=${form.source.value}&utm_campaign=${slug}${hash ? "#" + hash : ""}` : "";
+      copy.disabled = !slug;
+    });
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(form.out.value); toast("Link copied"); } catch (e) { form.out.select(); }
+    });
+    await load(29).catch(fail);
   }
 
   /* ==========================================================

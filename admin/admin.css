@@ -211,3 +211,10 @@ code.json { font: 12px/1.5 var(--mono); color: var(--ink-soft); word-break: brea
 .btn-google:disabled { opacity: .6; }
 .pill.ch-shop { background: #e8efe6; color: #2f4a2b; }
 .pill.ch-cafe { background: #f4ead9; color: #6b4a1a; }
+
+/* the café's green header colours are for the website: here the top bar and logo sit on the page colour */
+.admin .topbar { background: var(--bg); }
+.admin .brand-word { color: var(--ink); }
+/* phones: wide tables and the menu scroll inside their own box */
+.app > *, .grid-2 > *, .kpis > * { min-width: 0; }
+@media (max-width: 820px) { .app { grid-template-columns: minmax(0, 1fr) !important; } }
