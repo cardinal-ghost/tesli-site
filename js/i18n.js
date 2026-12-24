@@ -6,6 +6,8 @@
 
 const STRINGS = {
   en: {
+    // shared with the shop: header, bottom bar and "More"
+    nav_shop: "Shop", nav_courses: "Barista courses", all_coffee: "All coffee", nav_gear: "Accessories", nav_sub: "Subscriptions", nav_offers: "Offers", brew_guides: "Brew guides", nav_roastery: "Our roastery", nav_shipping: "Shipping", faq_t: "Questions", wholesale: "Wholesale", orders: "Orders", nav_courses_short: "Courses", nav_more: "More", buy_in_shop: "Buy in the shop", cart_in_shop: "In your shop cart: {n}. Open the shop cart →",
     skip: "Skip to content",
     nav_story: "Story", nav_menu: "Menu", nav_beans: "Beans", nav_visit: "Visit",
     cart: "Cart", lang_label: "Language",
@@ -14,6 +16,7 @@ const STRINGS = {
     hero_title: "Coffee, roasted the old way.",
     hero_sub: "Tesli means seed in Georgian. We roast every bean here in the café, keep a shelf of books for you to borrow, and keep the music low. Drink by the cup, or take a bag home — we deliver across Georgia.",
     nav_room: "Reading room",
+    parallax_title: "Tesli",
     slogan_1: "Every bean is a seed. Every cup, a tradition.", slogan_2: "Roasted by hand, the way it was always done.", slogan_3: "In Tbilisi, good coffee is never rushed.",
     ch_label_1: "The house", ch_label_2: "The roast", ch_label_3: "The cup",
     ch2_title: "Small batches, roasted by the window.",
@@ -87,6 +90,8 @@ const STRINGS = {
   },
 
   az: {
+    // shared with the shop: header, bottom bar and "More"
+    nav_shop: "Mağaza", nav_courses: "Barista kursları", all_coffee: "Bütün qəhvələr", nav_gear: "Aksesuarlar", nav_sub: "Abunəlik", nav_offers: "Aksiyalar", brew_guides: "Dəmləmə üsulları", nav_roastery: "Qovurma sexi", nav_shipping: "Çatdırılma", faq_t: "Suallar", wholesale: "Topdan satış", orders: "Sifarişlər", nav_courses_short: "Kurslar", nav_more: "Daha çox", buy_in_shop: "Mağazada al", cart_in_shop: "Mağaza səbətində: {n}. Mağaza səbətini aç →",
     skip: "Məzmuna keç",
     nav_story: "Hekayə", nav_menu: "Menyu", nav_beans: "Dənələr", nav_visit: "Ünvan",
     cart: "Səbət", lang_label: "Dil",
@@ -168,6 +173,8 @@ const STRINGS = {
   },
 
   ru: {
+    // shared with the shop: header, bottom bar and "More"
+    nav_shop: "Магазин", nav_courses: "Курсы бариста", all_coffee: "Весь кофе", nav_gear: "Аксессуары", nav_sub: "Подписка", nav_offers: "Акции", brew_guides: "Способы заваривания", nav_roastery: "Наша обжарка", nav_shipping: "Доставка", faq_t: "Вопросы", wholesale: "Оптом", orders: "Заказы", nav_courses_short: "Курсы", nav_more: "Ещё", buy_in_shop: "Купить в магазине", cart_in_shop: "В корзине магазина: {n}. Открыть →",
     skip: "Перейти к содержанию",
     nav_story: "История", nav_menu: "Меню", nav_beans: "Зерно", nav_visit: "Адрес",
     cart: "Корзина", lang_label: "Язык",
@@ -249,14 +256,17 @@ const STRINGS = {
   },
 
   ka: {
+    // shared with the shop: header, bottom bar and "More"
+    nav_shop: "მაღაზია", nav_courses: "ბარისტას კურსები", all_coffee: "ყველა ყავა", nav_gear: "აქსესუარები", nav_sub: "გამოწერა", nav_offers: "აქციები", brew_guides: "მომზადების გზამკვლევი", nav_roastery: "ჩვენი სახალავი", nav_shipping: "მიწოდება", faq_t: "კითხვები", wholesale: "საბითუმო", orders: "შეკვეთები", nav_courses_short: "კურსები", nav_more: "მეტი", buy_in_shop: "ყიდვა მაღაზიაში", cart_in_shop: "მაღაზიის კალათაში: {n}. გახსნა →",
     skip: "შინაარსზე გადასვლა",
     nav_story: "ისტორია", nav_menu: "მენიუ", nav_beans: "მარცვალი", nav_visit: "მისამართი",
     cart: "კალათა", lang_label: "ენა",
     theme_to_dark: "ღამის რეჟიმი", theme_to_light: "დღის რეჟიმი",
     hero_kicker: "სახალავი და კაფე, თბილისი",
-    hero_title: "ძველებურად შემწვარი ყავა.",
+    hero_title: "ძველებურად მოხალული ყავა.",
     hero_sub: "ყველა მარცვალს აქვე, კაფეში ვხალავთ, სტუმრებისთვის წიგნების თარო გვაქვს და მუსიკა ჩუმად ჟღერს. დალიეთ ფინჯნით ან წაიღეთ შეკვრა სახლში — ვაწვდით მთელ საქართველოში.",
     nav_room: "სამკითხველო",
+    parallax_title: "თესლი",
     slogan_1: "ყოველი მარცვალი თესლია, ყოველი ფინჯანი — ტრადიცია.", slogan_2: "ხელით ვხალავთ, როგორც ყოველთვის.", slogan_3: "თბილისში კარგ ყავას არასდროს ჩქარობენ.",
     ch_label_1: "სახლი", ch_label_2: "მოხალვა", ch_label_3: "ფინჯანი",
     ch2_title: "მცირე პარტიებით, ფანჯარასთან.",
@@ -266,7 +276,7 @@ const STRINGS = {
     scroll_cue: "ჩამოსქროლეთ", hero_progress: "თავები",
     ring_label: "ჩვენი მარცვალი, 250 გ შეკვრის ფასი", ring_hint: "დაატრიალეთ რგოლი ან გამოიყენეთ ისრები. ოქროსფერი ნიშანი ხალვის ხარისხს აჩვენებს: ღიადან მუქამდე.",
     partners_title_1: "პარტნიორებს", partners_title_2: "და საბითუმოდ",
-    partners_text: "ვხალავთ მცირე რაოდენობის კაფეებისთვის, ოფისებისა და სასტუმრო სახლებისთვის მთელ საქართველოში. ყოველი პარტნიორი იღებს შეკვეთით შემწვარ მარცვალს და მისთვის მოსახერხებელ მიწოდების დღეს.",
+    partners_text: "ვხალავთ მცირე რაოდენობის კაფეებისთვის, ოფისებისა და სასტუმრო სახლებისთვის მთელ საქართველოში. ყოველი პარტნიორი იღებს შეკვეთით მოხალულ მარცვალს და მისთვის მოსახერხებელ მიწოდების დღეს.",
     partners_cta: "იკითხეთ საბითუმო შეკვეთაზე",
     partner_1: "კაფეები", partner_2: "ოფისები", partner_3: "სასტუმრო სახლები", partner_4: "სასტუმროები", partner_5: "რესტორნები", partner_6: "უნივერსიტეტები", partner_7: "სასაჩუქრე მაღაზიები",
     room_title: "სამკითხველო",
@@ -275,7 +285,7 @@ const STRINGS = {
     room_2_t: "სიმშვიდე განზრახ", room_2_d: "ჩუმი მუსიკა, რბილი შუქი, ტელევიზორის გარეშე. მადლობელი ვიქნებით, თუ ტელეფონს უხმო რეჟიმზე გადართავთ.",
     room_3_t: "დარჩით რამდენიც გსურთ", room_3_d: "ადგილები ფანჯარასთან, გრძელი მაგიდა სამუშაოდ და ყავის დამატება ბართან.",
     hero_cta_menu: "მენიუს ნახვა", hero_cta_beans: "მარცვლის ყიდვა",
-    today_roast: "დღეს შემწვარი",
+    today_roast: "დღეს მოხალული",
     story_kicker: "თესლი = Tesli",
     story_title: "თესლიდან ფინჯნამდე",
     story_lead: "ყავის მარცვალიც თესლია — და ჩვენ მის გზას ბოლომდე მივყვებით.",
@@ -299,7 +309,7 @@ const STRINGS = {
     open_map: "გახსნა Google Maps-ში",
     visit_hours_t: "სამუშაო საათები", hours_weekdays: "ორშ–პარ · 08:00–20:00", hours_weekend: "შაბ–კვ · 09:00–21:00",
     visit_contact_t: "კონტაქტი", wa_contact: "მოგვწერეთ WhatsApp-ში",
-    footer_tag: "Coffee & seeds. აქ შემწვარი.",
+    footer_tag: "Coffee & seeds. აქ მოხალული.",
     cart_title: "თქვენი შეკვეთა", cart_empty: "კალათა ცარიელია. დაამატეთ სასმელი ან მარცვლის შეკვრა.",
     total: "სულ", remove: "წაშლა", close: "დახურვა",
     form_name: "სახელი", form_phone: "ტელეფონი",

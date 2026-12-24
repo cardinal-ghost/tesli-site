@@ -22,6 +22,10 @@
   let filter = "all";
 
   const LOCALES = { en: "en-GB", az: "az-Latn-AZ", ru: "ru-RU", ka: "ka-GE" };
+  // Chrome has no Azerbaijani month names and would print "2026 M12 23"
+  const AZ_MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"];
+  const longDate = (d) => lang === "az" ? `${d.getDate()} ${AZ_MONTHS[d.getMonth()]} ${d.getFullYear()}`
+    : d.toLocaleDateString(LOCALES[lang] || "en-GB", { day: "numeric", month: "long", year: "numeric" });
   // texts that the admin panel can change (address, hours) override the built-in ones
   const REMOTE_TEXT = {};
   const t = (k) => (REMOTE_TEXT[k] && (REMOTE_TEXT[k][lang] || REMOTE_TEXT[k].en)) ||
@@ -72,7 +76,7 @@
     });
     $$("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
     $("#lang-select").value = lang;
-    $("#today-date").textContent = new Date().toLocaleDateString(LOCALES[lang] || "en-GB", { day: "numeric", month: "long", year: "numeric" });
+    $("#today-date").textContent = longDate(new Date());
     syncThemeUI();
   }
 
@@ -123,8 +127,6 @@
   /* ==========================================================
      BEANS
      ========================================================== */
-  const GRINDS = ["whole", "espresso", "filter"];
-
   function renderBeans() {
     $("#bean-grid").innerHTML = BEANS.map((b) => {
       const sizes = Object.keys(b.prices).map(Number);
@@ -142,17 +144,9 @@
             <dt>${esc(t("label_roast"))}</dt><dd>${esc(t("roast_" + b.roast))}<span class="roast-meter" aria-hidden="true">${meter}</span></dd>
           </dl>
           <div class="notes" aria-label="${esc(t("label_notes"))}">${(loc(b.notes) || []).map((n) => `<span class="note">${esc(n)}</span>`).join("")}</div>
-          <div class="bean-options">
-            <label class="field-sm">${esc(t("label_size"))}
-              <select data-size>${sizes.map((s) => `<option value="${s}">${sizeLabel(s)}</option>`).join("")}</select>
-            </label>
-            <label class="field-sm">${esc(t("label_grind"))}
-              <select data-grind>${GRINDS.map((g) => `<option value="${g}">${esc(t("grind_" + g))}</option>`).join("")}</select>
-            </label>
-          </div>
           <div class="bean-buy">
-            <span class="bean-price" data-price>${money(b.prices[sizes[0]])}</span>
-            <button class="btn btn-primary" type="button" data-add-bean>${esc(t("add_to_cart"))}</button>
+            <span class="bean-price">${money(b.prices[sizes[0]])}<small> / ${sizeLabel(sizes[0])}</small></span>
+            <a class="btn btn-primary" href="shop/#p-${encodeURIComponent(b.id)}">${esc(t("buy_in_shop"))}</a>
           </div>
         </div>
       </article>`;
@@ -214,24 +208,6 @@
   new MutationObserver(() => setTimeout(renderBeanRing, 520)).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   if (mq) mq.addEventListener && mq.addEventListener("change", () => setTimeout(renderBeanRing, 520));
 
-  $("#bean-grid").addEventListener("change", (e) => {
-    if (!e.target.matches("[data-size]")) return;
-    const card = e.target.closest("[data-bean]");
-    const bean = BEANS.find((b) => b.id === card.dataset.bean);
-    $("[data-price]", card).textContent = money(bean.prices[e.target.value]);
-  });
-
-  $("#bean-grid").addEventListener("click", (e) => {
-    if (!e.target.closest("[data-add-bean]")) return;
-    const card = e.target.closest("[data-bean]");
-    addToCart({
-      type: "bean",
-      id: card.dataset.bean,
-      size: Number($("[data-size]", card).value),
-      grind: $("[data-grind]", card).value
-    });
-  });
-
   /* ==========================================================
      CART
      ========================================================== */
@@ -273,6 +249,11 @@
     cart = cart.filter((it) => describe(it));
     const count = cart.reduce((n, it) => n + it.qty, 0);
     $("#cart-count").textContent = count;
+    // beans, gear and courses live in the shop's own cart: say so here, and count both in the bottom bar
+    const inShop = SiteNav.shopCartCount();
+    $("#shop-cart-link").hidden = !inShop;
+    $("#shop-cart-link").textContent = t("cart_in_shop").replace("{n}", inShop);
+    $$("[data-cart-total]").forEach((el) => { el.textContent = count + inShop || ""; });
     $("#cart-empty").hidden = cart.length > 0;
     $("#cart-list").innerHTML = cart.map((it, i) => {
       const d = describe(it);
@@ -330,6 +311,9 @@
     if (lastFocus) lastFocus.focus();
   }
   $("#cart-open").addEventListener("click", () => openDrawer($("#drawer")));
+  $("#tab-cart").addEventListener("click", () => openDrawer($("#drawer")));
+  const openFromHash = () => { if (location.hash === "#cart") { history.replaceState(null, "", location.pathname + location.search); openDrawer($("#drawer")); } };
+  window.addEventListener("hashchange", openFromHash);
   $("#cart-close").addEventListener("click", () => closeDrawer());
   $("#account-open").addEventListener("click", () => openDrawer($("#account-drawer")));
   $$("[data-close-drawer]").forEach((b) => b.addEventListener("click", () => closeDrawer()));
@@ -377,6 +361,7 @@
         });
         if (error) throw error;
         orderNo = data && data.order_id;
+        window.TesliVisits && TesliVisits.order("cafe");
       } catch (ex) {
         sendBtn.disabled = false;
         if (waWin) waWin.close();
@@ -617,4 +602,6 @@
   renderCart();
   loadRemote();
   initAuth();
+  openFromHash();
+  if (window.TesliVisits) TesliVisits.view("cafe");
 })();
